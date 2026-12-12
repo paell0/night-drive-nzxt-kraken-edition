@@ -1274,6 +1274,23 @@
     // Place lights on opaque leaves, never in the gaps between branches.
     const pixels=mg.getImageData(0,0,w,h).data;
     const random=mulberry32(w*17+h);
+    // Prefer a lower leaf near the road with room below for the ornament.
+    let best=-Infinity;
+    for(let i=14;i<80;i+=2){
+      const x=Math.floor(w*i/100);
+      let y=Math.floor(h*.46);
+      while(y>0 && pixels[(y*w+x)*4+3]<170)y--;
+      if(y<h*.09||y>=h*.45)continue;
+      let gap=0;
+      for(let j=1;j<=6;j++){
+        for(const dx of [-.045,0,.045]){
+          const row=Math.floor(y+h*(.08+j*.033)),col=Math.floor(x+h*dx);
+          if(col>=0&&col<w&&pixels[(row*w+col)*4+3]<100)gap++;
+        }
+      }
+      const score=gap+3*y/h-6*Math.abs(i/100-.29);
+      if(score>best){best=score;c.hook={u:(x+pad)/c.width,v:(y+pad)/c.height}}
+    }
     c.bulbs=[];
     for(let i=0;i<800 && c.bulbs.length<20;i++){
       const x=Math.floor(w*(.07+.86*random())), y=Math.floor(h*(.035+.31*random()));
@@ -2492,11 +2509,113 @@ function heavens(t){
   }else{dot(x,y,1.7,'white');aura(x,y,8,'#be9eff')}
  }
  if(mode==='bats'){
-  for(let i=0;i<4;i++){const x=620-(elapsed*34+i*66)%640,y=153+32*Math.sin(i+elapsed*.63),v=6*Math.sin(elapsed*6+i);
-  ctx.fillStyle='#090412';ctx.beginPath();ctx.moveTo(x-13,y-v);ctx.quadraticCurveTo(x-7,y-4,x,y);ctx.quadraticCurveTo(x+7,y-4,x+13,y-v);ctx.lineTo(x+5,y+4);ctx.lineTo(x,y+2);ctx.lineTo(x-4,y+4);ctx.fill()}
+   const f=elapsed/evt.dur;
+   for(let i=0;i<4;i++){
+     const x=685-825*f+i*54,y=134+22*Math.sin(i*1.7+elapsed*.7)+i*4;
+     const size=.68+.12*i,wing=5*Math.sin(elapsed*6+i);
+     ctx.save();ctx.translate(x,y);ctx.scale(size,size);
+     ctx.globalAlpha=ease(f*9)*ease((1-f)*9);
+     ctx.fillStyle='#13091b';
+     for(const side of [-1,1]){
+       ctx.save();ctx.scale(side,1);ctx.beginPath();
+       ctx.moveTo(-.5,-2);ctx.lineTo(2,-5);ctx.lineTo(2,-1);
+       ctx.quadraticCurveTo(8,-9-wing,16,-6-wing);
+       ctx.quadraticCurveTo(11,-4-wing,11,1-wing*.6);
+       ctx.quadraticCurveTo(7,-1-wing*.5,6,4-wing*.4);
+       ctx.quadraticCurveTo(3,1,0,6);ctx.lineTo(-.5,-2);
+       ctx.fill();ctx.restore();
+     }
+     ctx.restore();
+   }
  }
  ctx.restore();
 }
+// The silhouette and the carved openings have separate light passes.
+let lanternArt;
+function harvestMoon(t,light){
+  if(!lanternArt){
+    const skin=new Path2D('M0 -55 C-13 -65 -24 -65 -37 -57 C-55 -62 -76 -44 -82 -19 C-94 24 -71 58 -47 57 Q-28 67 -12 61 Q0 66 15 61 Q37 67 49 56 C77 55 95 11 80 -25 C72 -47 55 -61 37 -57 Q20 -67 0 -55Z');
+    const stem=new Path2D('M-11 -50 Q-11 -72 9 -87 L24 -82 Q5 -69 8 -49Z');
+    const face=new Path2D('M-58 -27 Q-34 -21 -13 -6 Q-25 3 -39 -1 L-38 -8 L-46 -11 L-48 -5 Q-55 -11 -58 -27Z M58 -27 Q34 -21 13 -6 Q25 3 39 -1 L38 -8 L46 -11 L48 -5 Q55 -11 58 -27Z M0 -5 L-8 9 L8 9Z M-62 6 Q-52 15 -38 17 L-36 25 L-27 27 L-27 19 Q-11 23 10 21 L11 29 L22 27 L23 20 Q47 16 62 5 Q53 27 34 36 L31 29 L22 32 L23 40 Q9 45 -8 43 L-9 36 L-20 34 L-21 41 Q-51 33 -62 6Z');
+    const art=document.createElement('canvas');
+    art.width=440;art.height=380;
+    const g=art.getContext('2d');
+    g.setTransform(2,0,0,2,220,204);
+    g.lineJoin='round';g.lineCap='round';
+    g.fillStyle='#180b20';g.strokeStyle='#ffae5d';g.lineWidth=1.6;
+    g.fill(stem);g.stroke(stem);
+    g.strokeStyle='#ffb255';g.lineWidth=1.5;
+    g.stroke(new Path2D('M-3 -57 C-13 -79 -34 -78 -31 -68 C-29 -62 -22 -66 -25 -70'));
+    const rind=g.createLinearGradient(0,-64,0,62);
+    rind.addColorStop(0,'#491629');rind.addColorStop(.29,'#1c0b21');rind.addColorStop(1,'#0c0619');
+    g.fillStyle=rind;g.shadowColor='#ff6a17';g.shadowBlur=18;
+    g.fill(skin);g.strokeStyle='#ffd38f';g.lineWidth=2;g.stroke(skin);g.shadowBlur=0;
+    for(const side of [-1,1]){
+      g.save();g.scale(side,1);g.strokeStyle='#cc523c88';g.lineWidth=1.5;
+      g.stroke(new Path2D('M37 -57 C69 -43 78 35 49 56 M8 -56 C27 -48 32 -17 29 -15 M30 41 Q27 57 16 61'));
+      g.strokeStyle='#fb854961';g.stroke(new Path2D('M5 -52 Q0 -42 0 -20 M0 50 L0 60'));
+      g.restore();
+    }
+    g.shadowColor='#ff5200';g.shadowBlur=24;g.fillStyle='#ff6a18';g.fill(face);
+    g.shadowBlur=8;g.fill(face);
+    const candle=ctx.createLinearGradient(0,-32,0,44);
+    // Gradient coordinates follow the transform at paint time.
+    candle.addColorStop(0,'#ff9126');candle.addColorStop(.44,'#fff2ad');candle.addColorStop(.7,'#ffde72');candle.addColorStop(1,'#ff8624');
+    lanternArt={art,face,candle};
+  }
+  ctx.save();ctx.translate(320,249);
+  const flicker=.88+.06*Math.sin(t*3.1)+.04*Math.sin(t*7.7);
+  ctx.globalAlpha=light*flicker;
+  const halo=ctx.createRadialGradient(0,0,55,0,0,179);
+  halo.addColorStop(0,'#ffda79');halo.addColorStop(.36,'#ff8521b5');halo.addColorStop(1,'#fc4e0000');
+  ctx.fillStyle=halo;ctx.fillRect(-180,-180,360,360);
+  ctx.globalAlpha=1;
+  ctx.drawImage(lanternArt.art,-110,-102,220,190);
+  ctx.globalAlpha=flicker*light;ctx.fillStyle=lanternArt.candle;ctx.fill(lanternArt.face);
+  ctx.restore();
+}
+
+// The hanging point is measured from an opaque leaf, including sprite padding.
+function hangingCharm(sprite,left,w,h,t,slot){
+  if(!sprite.hook||h<84)return;
+  const {u,v}=sprite.hook;
+  const ghost=slot%3!==1;
+  ctx.save();
+  ctx.globalAlpha*=ease((h-84)/58)*.91;
+  ctx.translate(left+w*u,(v-1)*h);
+  const size=h/195;
+  ctx.scale(size,size);
+  ctx.rotate(.095*Math.sin(1.7*t+slot)+Math.min(.11,weatherMood.wind*.002));
+  const drop=20+slot%4*4;
+  line(0,0,0,drop,'#e1c0f0ac',1);
+  ctx.translate(0,drop+10);
+  if(ghost){
+    const shroud=ctx.createLinearGradient(0,-10,0,14);
+    shroud.addColorStop(0,'#fff6ec');shroud.addColorStop(1,'#b596df');
+    ctx.fillStyle=shroud;
+    ctx.beginPath();ctx.moveTo(-9,0);
+    ctx.bezierCurveTo(-9,-14,9,-14,9,0);
+    ctx.quadraticCurveTo(9,8,12,11);
+    ctx.quadraticCurveTo(8,14,5,10);
+    ctx.quadraticCurveTo(0,17,-4,10);
+    ctx.quadraticCurveTo(-8,14,-12,11);
+    ctx.quadraticCurveTo(-9,7,-9,0);ctx.fill();
+    for(const x of [-3.4,3.4]){
+      ctx.beginPath();ctx.ellipse(x,-1,1.65,2.7,0,0,TAU);ctx.fillStyle='#24102c';ctx.fill();
+    }
+    dot(0,4,1.3,'#452454');
+  }else{
+    aura(0,0,22,'#ff8634ac');
+    line(-5,-9,5,-9,'#301428',3);
+    ctx.fillStyle='#ff9f45';ctx.beginPath();ctx.moveTo(-6,-7);
+    ctx.lineTo(6,-7);ctx.lineTo(4,6);ctx.lineTo(-4,6);ctx.closePath();ctx.fill();
+    line(-4,7,4,7,'#36172a',2);
+    line(0,-5,0,4,'#ffeb99',3);
+  }
+  ctx.restore();
+}
+
+
 function disc(x,y,r){
  if(isSong()&&currentCoverUrl){
    if(finale>0){
@@ -2506,10 +2625,7 @@ function disc(x,y,r){
    }
    return;
  }
- if(calendar==='halloween'){
-   ctx.save();ctx.globalCompositeOperation='screen';aura(x,y,r*1.65,'#ff6700b0');ctx.restore();
-   return;
- }
+
  // Draw the illuminated limb and the elliptical terminator inside the eclipse.
  const phase=lunarAngle(skyClock());
  const bright=Math.cos(phase);
@@ -2579,9 +2695,17 @@ function crystal(t){
 
     // 1. Deep obsidian-to-royal-violet night sky gradient
     const sky = ctx.createLinearGradient(0, 0, 0, ch);
-    sky.addColorStop(0, 'rgb('+tint.top+')');
-    const horizon=isSong()?'hsl('+skyHue+',53%,24%)':calendar==='halloween'?'#88341c':'rgb('+tint.horizon+')';
-    sky.addColorStop(.495,horizon);
+    const halloween=calendar==='halloween';
+    if(halloween){
+      sky.addColorStop(0,'#10081e');
+      sky.addColorStop(.16,'#3b142c');
+      sky.addColorStop(.35,tint.stars>.6?'#a53f21':'#c55229');
+      sky.addColorStop(.495,'#ff9951');
+      sky.addColorStop(.496,'rgb('+tint.horizon+')');
+    }else{
+      sky.addColorStop(0,'rgb('+tint.top+')');
+      sky.addColorStop(.495,isSong()?'hsl('+skyHue+',53%,24%)':'rgb('+tint.horizon+')');
+    }
     sky.addColorStop(1, '#04020a');
     ctx.fillStyle = sky;
 
@@ -2667,41 +2791,45 @@ function crystal(t){
     const breath = 1 + Math.sin(t * 0.9) * 0.035;
 
     const blackout=evt.active==='total'?ease(evt.t/3)*ease((evt.dur-evt.t)/3):0;
-    ctx.globalAlpha=1-blackout;
-    // Multi-layered luminous corona (ice white -> lilac -> amethyst)
-    const corona = ctx.createRadialGradient(
-      cx, eclipseY, eclipseR * 0.92,
-      cx, eclipseY, eclipseR * 2.05 * breath
-    );
-    corona.addColorStop(0, 'rgba(255, 252, 255, 0.96)');
-    corona.addColorStop(.18,'rgba('+tint.light+',.72)');
-    corona.addColorStop(0.48, 'rgba(168, 85, 247, 0.30)');
-    corona.addColorStop(0.78, 'rgba(109, 40, 217, 0.09)');
-    corona.addColorStop(1, 'rgba(109, 40, 217, 0)');
-    ctx.fillStyle = corona;
-    ctx.beginPath();
-    ctx.arc(cx, eclipseY, eclipseR * 2.05 * breath, 0, Math.PI * 2);
-    ctx.fill();
+    if(halloween&&!(isSong()&&currentCoverUrl)){
+      harvestMoon(t,1-blackout);
+    }else{
+      ctx.globalAlpha=1-blackout;
+      // Multi-layered luminous corona (ice white -> lilac -> amethyst)
+      const corona = ctx.createRadialGradient(
+        cx, eclipseY, eclipseR * 0.92,
+        cx, eclipseY, eclipseR * 2.05 * breath
+      );
+      corona.addColorStop(0, 'rgba(255, 252, 255, 0.96)');
+      corona.addColorStop(.18,'rgba('+tint.light+',.72)');
+      corona.addColorStop(0.48, 'rgba(168, 85, 247, 0.30)');
+      corona.addColorStop(0.78, 'rgba(109, 40, 217, 0.09)');
+      corona.addColorStop(1, 'rgba(109, 40, 217, 0)');
+      ctx.fillStyle = corona;
+      ctx.beginPath();
+      ctx.arc(cx, eclipseY, eclipseR * 2.05 * breath, 0, Math.PI * 2);
+      ctx.fill();
 
-    ctx.globalAlpha=1;
-    // Abyssal black eclipse core
-    ctx.fillStyle = '#030107';
-    ctx.beginPath();
-    ctx.arc(cx, eclipseY, eclipseR, 0, Math.PI * 2);
-    ctx.fill();
+      ctx.globalAlpha=1;
+      // Abyssal black eclipse core
+      ctx.fillStyle = '#030107';
+      ctx.beginPath();
+      ctx.arc(cx, eclipseY, eclipseR, 0, Math.PI * 2);
+      ctx.fill();
 
-    ctx.globalAlpha=1-blackout;
-    if(blackout<1)disc(cx,eclipseY,eclipseR);
-    // Razor-sharp glowing upper rim
-    const rimGrad = ctx.createLinearGradient(cx, eclipseY - eclipseR, cx, eclipseY + eclipseR * 0.6);
-    rimGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-    rimGrad.addColorStop(0.55, 'rgba(216, 180, 254, 0.72)');
-    rimGrad.addColorStop(1, 'rgba(139, 92, 246, 0.25)');
-    ctx.strokeStyle = rimGrad;
-    ctx.lineWidth = Math.max(1.6, cw * 0.0042);
-    ctx.beginPath();
-    ctx.arc(cx, eclipseY, eclipseR + cw * 0.001, 0, Math.PI * 2);
-    ctx.stroke();
+      ctx.globalAlpha=1-blackout;
+      if(blackout<1)disc(cx,eclipseY,eclipseR);
+      // Razor-sharp glowing upper rim
+      const rimGrad = ctx.createLinearGradient(cx, eclipseY - eclipseR, cx, eclipseY + eclipseR * 0.6);
+      rimGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+      rimGrad.addColorStop(0.55, 'rgba(216, 180, 254, 0.72)');
+      rimGrad.addColorStop(1, 'rgba(139, 92, 246, 0.25)');
+      ctx.strokeStyle = rimGrad;
+      ctx.lineWidth = Math.max(1.6, cw * 0.0042);
+      ctx.beginPath();
+      ctx.arc(cx, eclipseY, eclipseR + cw * 0.001, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     // Random Event: Eclipse Solar Flare / Diamond Ring Pulse
     if (evt.active === 'flare') {
@@ -2815,7 +2943,8 @@ function crystal(t){
       if (p.side < 0) ctx.scale(-1, 1);
       ctx.rotate((prof.tilt||0)+Math.min(.026,weatherMood.wind*.0008)*Math.sin(t*1.35+p.extraOffset*27)*p.side);
       ctx.drawImage(spr.wire, -palmW * anchorX, -palmH, palmW, palmH);
-      palmLights(spr.wire,-palmW*anchorX,palmW,palmH,t);
+      if(halloween)hangingCharm(spr.wire,-palmW*anchorX,palmW,palmH,t,p.slot);
+      else palmLights(spr.wire,-palmW*anchorX,palmW,palmH,t);
 
       // Triple-trunk oasis cluster: add a shorter companion wireframe royal palm beside the base
       if (prof.cluster && palmSprites[2].ready && palmSprites[2].wire) {

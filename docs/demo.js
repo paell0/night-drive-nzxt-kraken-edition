@@ -67,7 +67,13 @@ function visit(n){
 $('day').oninput=$('hours').oninput=()=>manual('hours');
 $('back').onclick=()=>visit(seq-1);$('forward').onclick=()=>visit(seq+1);
 $('auto').onclick=()=>{autoRun=!autoRun;if(autoRun)visit(seq);else statusLine()};
-$('screen').onload=()=>visit(seq);
+$('screen').onload=()=>{
+  visit(seq);
+  if(new URLSearchParams(location.search).get('holiday')==='halloween'){
+    $('holiday').selectedIndex=3;
+    manual('holiday');
+  }
+};
 $('screen').src='display.html?demo='+document.documentElement.lang;
 visit(0);
 setInterval(()=>{if(!autoRun||document.hidden)return;const t=(performance.now()-epoch)/8500;if(t>=1)visit(seq+1);else $('fill').style.transform='scaleX('+t+')'},90);

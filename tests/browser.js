@@ -103,6 +103,16 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
           await lcd.locator('#track-title').getByText('Eclipse').waitFor({state:'attached'});
           await tour.setViewportSize({width:370,height:820});
           assert(await tour.evaluate(()=>document.body.scrollWidth<=370));
+          if(lang==='es'){
+            await tour.goto(base+'/demo.html?lang=es&holiday=halloween');
+            await tour.waitForFunction(()=>document.querySelector('#holiday')?.selectedIndex===3);
+            const sky=()=>tour.evaluate(()=>document.querySelector('iframe').contentDocument.querySelector('#ambient-canvas').getContext('2d').getImageData(471,286,1,1).data[0]);
+            await tour.waitForTimeout(600);
+            assert(await sky()>100);
+            await tour.selectOption('#holiday',{index:0});
+            await tour.waitForTimeout(300);
+            assert(await sky()<100);
+          }
         }
         assert(!calls.some(url=>url.includes('/api/')||url.startsWith('https://')));
         await tour.close();
