@@ -5,7 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Night Drive · NZXT Kraken</title>
-  <link rel="stylesheet" href="panel.css">
+  <script>
+    const isKrakenWindow=new URLSearchParams(location.search).get('kraken')==='1';
+    if(isKrakenWindow)document.documentElement.classList.add('lcd');
+    const sheet=document.createElement('link');
+    sheet.rel='stylesheet';
+    sheet.href=isKrakenWindow?'styles.css':'panel.css';
+    document.head.append(sheet);
+  </script>
+  <style>.lcd main:not(#screen){display:none}</style>
 </head>
 <body>
   <main>
@@ -14,6 +22,7 @@
       <h1>Night Drive</h1>
       <div class="dial"><iframe title="Night Drive" src="about:blank"></iframe></div>
       <div class="caption"><span data-t="preview"></span><select id="scene"></select></div>
+      <p id="quick" data-t="quick"></p>
       <div class="row links"><a class="primary" id="open" data-t="open"></a><button type="button" id="copy" data-t="copy"></button></div>
       <input id="url" aria-label="URL" readonly hidden>
       <p id="privacy" data-t="private"></p>
@@ -56,5 +65,5 @@
   <script src="config.js"></script>
   <script src="platform.js"></script>
   <script src="strings.js"></script>
-  <script src="panel.js"></script>
+  <script src="entry.js"></script>
 </body></html>

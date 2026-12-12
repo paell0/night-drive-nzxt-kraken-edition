@@ -4,6 +4,16 @@
 
 Turn a circular NZXT Kraken Elite display into a synthwave road trip. A minute of driving equals a kilometre. Watch the skyline rise, cross a suspension bridge, or catch the lighthouse on a rainy coast. The display keeps CPU, GPU and coolant temperatures in view.
 
+## Use it now with just NZXT CAM
+
+Select **Web Integration** for your Kraken display in NZXT CAM and paste this address. No ZIP, Node.js or background service is needed.
+
+```text
+https://paell0.github.io/night-drive-nzxt-kraken-edition/
+```
+
+Open settings in CAM to choose a language, color, city and car. **Save settings** updates the display in the same CAM session. You can also [open the web panel](https://paell0.github.io/night-drive-nzxt-kraken-edition/) and choose **Open in CAM**. Use the optional Windows edition for Spotify and system audio.
+
 ![The Night Drive settings panel with a simulated circular display](panel.png)
 
 ## Choose an edition
@@ -33,7 +43,7 @@ Run **Start.cmd** before CAM on future boots, or run `Start.cmd -AtLogin` once f
 
 Serve the contents of [docs](docs) from a static HTTPS host. A GitHub Pages deployment can use the main branch and the /docs directory. No build step is required. For local testing, run `python -m http.server 8000 --bind 127.0.0.1 --directory docs` and visit [the web panel](http://127.0.0.1:8000/).
 
-Use **Copy CAM URL** after each change and replace the Web Integration URL in CAM. The web edition stores a profile in the URL fragment so CAM can use settings from a different browser. **Keep the generated URL private.** It contains the settings, including any chosen city coordinates and birthday. Share the plain panel URL instead. The Windows edition uses a fixed local URL and refreshes the LCD after saving.
+If you customize the display in a separate web browser, choose **Copy CAM URL** and paste the personalized address into CAM after each change. The web edition stores a profile in the URL fragment so CAM can use settings from a different browser. **Keep the generated URL private.** It contains the settings, including any chosen city coordinates and birthday. Share the plain panel URL instead. The Windows edition uses a fixed local URL and refreshes the LCD after saving.
 
 ## Customize the drive
 

@@ -27,6 +27,22 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
       await page.waitForTimeout(800);
       if(process.env.SHOTS&&!web)await page.screenshot({path:'panel.png'});
       if(process.env.SHOTS)await page.screenshot({path:'../'+(web?'web':'desktop')+'-panel.png',fullPage:true});
+      if(web){
+        assert.equal(await page.evaluate(()=>target(false)),base+'/');
+        const lcd=await context.newPage();
+        const calls=[];
+        lcd.on('request',req=>calls.push(req.url()));
+        await lcd.goto(base+'/?kraken=1');
+        await lcd.waitForFunction(()=>window.nzxt?.v1?.onMonitoringDataUpdate&&document.querySelector('#idle-cpu'));
+        assert.equal(await lcd.locator('form').count(),0);
+        await lcd.evaluate(()=>window.nzxt.v1.onMonitoringDataUpdate({cpus:[{temperature:42}],gpus:[{name:'GPU',temperature:50}],kraken:{liquidTemperature:29}}));
+        assert.deepEqual(await lcd.evaluate(()=>['cpu','gpu','pill-val'].map(id=>document.getElementById('idle-'+id).textContent)),['42','50','29°']);
+        await page.selectOption('#lang','de');
+        await page.click('#save');
+        await lcd.waitForFunction(()=>document.documentElement.lang==='de'&&document.querySelector('#ambient-canvas'));
+        assert(!calls.some(url=>url.includes('/api/')||url.startsWith('https://')));
+        await lcd.close();
+      }
       const screen=await context.newPage();
       await screen.goto(base+'/display.html');
       await screen.waitForFunction(()=>window.nzxt?.v1?.onMonitoringDataUpdate);

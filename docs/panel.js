@@ -35,7 +35,7 @@ function render(){
   document.getElementById("tour").href="demo.html?lang="+(locale==="es"?"es":"en");
   for(const node of document.querySelectorAll('[data-t]'))node.textContent=names(node.dataset.t);
   $('edition').textContent=desktop?'WINDOWS':'WEB';
-  $('musicOptions').hidden=!desktop;$('privacy').hidden=!!desktop;
+  $('musicOptions').hidden=!desktop;
   options('lang',[['auto',text.auto],...Object.entries(languages)],draft.lang);
   options('fps',[15,20,24,30,45,60].map(f=>[f,f+' FPS']),draft.fps);
   options('events',['off','rare','calm','often'].map(v=>[v,text[v]]),draft.events);
@@ -53,6 +53,7 @@ function render(){
   $('results').replaceChildren();refresh();
 }
 function target(isPreview){
+  if(!desktop&&!isPreview&&encode(draft)===encode(NightDrive.defaults))return new URL('./',location.href).href;
   const u=new URL('display.html',location.href);
   if(isPreview){u.searchParams.set('preview','1');u.searchParams.set('scene',$('scene').value)}
   if(!desktop||isPreview)u.hash=encode(draft);
@@ -69,6 +70,9 @@ function refresh(){
   $('place').hidden=!draft.city;
   $('place').firstElementChild.textContent=draft.city?.name||'';
   options('scene',draft.roads.map(k=>[k,text[k]]),draft.roads.includes($('scene').value)?$('scene').value:draft.roads[0]);
+  const basic=!desktop&&!new URL(target(false)).hash;
+  $('quick').hidden=!basic;
+  $('privacy').hidden=!!desktop||basic;
   $('open').href='nzxt-cam://action/load-web-integration?url='+encodeURIComponent(target(false));
   clearTimeout(delay);
   delay=setTimeout(()=>{

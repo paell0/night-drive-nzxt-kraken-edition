@@ -4,7 +4,17 @@
 
 Una autopista animada para la pantalla circular de la Kraken Elite de 640 × 640. Cada minuto de conducción suma un kilómetro. Puedes recorrer la ciudad, la costa, la sierra y el túnel mientras ves las temperaturas de CPU, GPU y líquido. Otros modelos están pendientes de prueba.
 
-## Instalar en Windows
+## Usar solo con NZXT CAM
+
+En la pantalla de tu Kraken, selecciona **Integración web** y pega esta dirección. No necesitas descargar el ZIP, instalar Node.js ni ejecutar un servicio local.
+
+```text
+https://paell0.github.io/night-drive-nzxt-kraken-edition/
+```
+
+Abre la configuración desde CAM para elegir idioma, color, ciudad y coche. **Guardar ajustes** actualiza la pantalla en la misma sesión de CAM. También puedes abrir [el configurador web](https://paell0.github.io/night-drive-nzxt-kraken-edition/) y pulsar **Abrir en CAM**.
+
+## Instalación opcional en Windows para Spotify y audio
 
 1. Instala NZXT CAM y [Node.js 22 o superior](https://nodejs.org/). Necesitas Windows 10 u 11 de 64 bits, Windows PowerShell y .NET Framework 4.x.
 2. Descomprime el ZIP en una carpeta con permisos de escritura. Abre **Start.cmd**. Los dos auxiliares de Windows se compilan en tu equipo.
@@ -20,7 +30,7 @@ Puedes abrir **Start.cmd** en cada sesión o ejecutar `Start.cmd -AtLogin` una v
 
 Publica la carpeta [docs](docs) en un alojamiento estático HTTPS. También puedes probarla desde la raíz del proyecto con `python -m http.server 8000 --bind 127.0.0.1 --directory docs` y abrir [el panel web](http://127.0.0.1:8000/).
 
-Los siete coches están disponibles desde el principio. La versión web conserva el progreso en el almacenamiento del navegador cuando está disponible. Las funciones de Spotify, audio del sistema, bloqueo y apagado requieren la edición de Windows. Después de cambiar los ajustes web vuelve a copiar la URL en CAM.
+Los siete coches están disponibles desde el principio. La versión web conserva el progreso en el almacenamiento del navegador cuando está disponible. Las funciones de Spotify, audio del sistema, bloqueo y apagado requieren la edición de Windows. Si haces los cambios desde un navegador externo, pulsa **Copiar URL para CAM** y pega la dirección personalizada en CAM tras cada cambio.
 
 **No compartas tu URL personalizada.** Contiene los ajustes y, si los has indicado, las coordenadas de la ciudad y el día y mes de tu cumpleaños. Comparte la dirección del panel o de la demo.
 

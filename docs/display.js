@@ -3,7 +3,8 @@ const params=new URLSearchParams(location.search);
 const demo=params.has('demo') && window.parent!==window;
 const preview=demo||(params.has('preview') && window.parent!==window);
 const local=desktop!==null&&!preview;
-const profile=demo?NightDrive.normalize({lang:params.get('demo')}):local?NightDrive.normalize(desktop.prefs):NightDrive.decode(params.get('config')||location.hash.slice(1).split('?')[0]);
+const linked=!desktop&&!preview&&params.get('kraken')==='1'&&!params.has('config')&&!location.hash;
+const profile=linked?NightDrive.normalize(NightDrive.read('prefs',null)):demo?NightDrive.normalize({lang:params.get('demo')}):local?NightDrive.normalize(desktop.prefs):NightDrive.decode(params.get('config')||location.hash.slice(1).split('?')[0]);
 const locale=NightDrive.language(profile);
 const words=strings[locale];
 document.documentElement.lang=locale;
@@ -39,6 +40,10 @@ async function weatherReport(){
   const w=(await response.json()).current;
   return {available:true,temp:Math.round(w.temperature_2m),code:w.weather_code,isDay:!!w.is_day,wind:w.wind_speed_10m};
 }
+if(linked)window.addEventListener('storage',event=>{
+  if(event.key==='night-drive:prefs')location.reload();
+});
+window.addEventListener('hashchange',()=>location.reload());
 // Map enabled segments onto the original hour-long artwork timeline.
 const durations=[900,900,900,810,90];
 let cycleLength=0;
@@ -58,5 +63,3 @@ function nextSign(seconds){
   const {seg,pos,next}=segmentAt(seconds);
   return {at:seconds+seg.duration-pos,name:words[next.key],code:String(next.i+1).padStart(2,'0')};
 }
-
-window.addEventListener('hashchange',()=>location.reload());

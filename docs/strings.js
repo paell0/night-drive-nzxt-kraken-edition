@@ -53,7 +53,8 @@ const strings = {
     "happy": "Happy birthday!",
     "year": "Happy New Year!",
     "anniv": "Kraken anniversary",
-    "distance": "Total distance"
+    "distance": "Total distance",
+    "quick": "No download needed. Open in CAM or paste the URL into Web Integration."
   },
   "es": {
     "language": "Idioma",
@@ -109,7 +110,8 @@ const strings = {
     "happy": "¡Feliz cumpleaños!",
     "year": "¡Feliz año!",
     "anniv": "Aniversario del Kraken",
-    "distance": "Distancia total"
+    "distance": "Distancia total",
+    "quick": "Sin descargas. Abre en CAM o pega la URL en Integración web."
   },
   "fr": {
     "language": "Langue",
@@ -165,7 +167,8 @@ const strings = {
     "happy": "Joyeux anniversaire !",
     "year": "Bonne année !",
     "anniv": "Anniversaire Kraken",
-    "distance": "Distance totale"
+    "distance": "Distance totale",
+    "quick": "Sans téléchargement. Ouvrez dans CAM ou collez l’URL dans Intégration web."
   },
   "de": {
     "language": "Sprache",
@@ -221,7 +224,8 @@ const strings = {
     "happy": "Alles Gute!",
     "year": "Frohes neues Jahr!",
     "anniv": "Kraken-Jubiläum",
-    "distance": "Gesamtstrecke"
+    "distance": "Gesamtstrecke",
+    "quick": "Kein Download nötig. In CAM öffnen oder die URL in Web-Integration einfügen."
   },
   "it": {
     "language": "Lingua",
@@ -277,7 +281,8 @@ const strings = {
     "happy": "Buon compleanno!",
     "year": "Buon anno!",
     "anniv": "Anniversario Kraken",
-    "distance": "Distanza totale"
+    "distance": "Distanza totale",
+    "quick": "Nessun download. Apri in CAM o incolla l’URL in Integrazione web."
   },
   "pt": {
     "language": "Idioma",
@@ -333,7 +338,8 @@ const strings = {
     "happy": "Feliz aniversário!",
     "year": "Feliz ano novo!",
     "anniv": "Aniversário Kraken",
-    "distance": "Distância total"
+    "distance": "Distância total",
+    "quick": "Sem transferências. Abra no CAM ou cole o URL em Integração Web."
   },
   "nl": {
     "language": "Taal",
@@ -389,7 +395,8 @@ const strings = {
     "happy": "Gefeliciteerd!",
     "year": "Gelukkig nieuwjaar!",
     "anniv": "Kraken-jubileum",
-    "distance": "Totale afstand"
+    "distance": "Totale afstand",
+    "quick": "Geen download nodig. Open in CAM of plak de URL in Webintegratie."
   },
   "pl": {
     "language": "Język",
@@ -445,7 +452,8 @@ const strings = {
     "happy": "Sto lat!",
     "year": "Szczęśliwego roku!",
     "anniv": "Rocznica Kraken",
-    "distance": "Całkowity dystans"
+    "distance": "Całkowity dystans",
+    "quick": "Bez pobierania. Otwórz w CAM lub wklej adres w sekcji Integracja internetowa."
   },
   "ru": {
     "language": "Язык",
@@ -501,7 +509,8 @@ const strings = {
     "happy": "С днём рождения!",
     "year": "С Новым годом!",
     "anniv": "Годовщина Kraken",
-    "distance": "Общий пробег"
+    "distance": "Общий пробег",
+    "quick": "Без установки. Откройте в CAM или вставьте ссылку в разделе веб-интеграции."
   },
   "zh": {
     "language": "语言",
@@ -557,6 +566,7 @@ const strings = {
     "happy": "生日快乐！",
     "year": "新年快乐！",
     "anniv": "Kraken 周年",
-    "distance": "总里程"
+    "distance": "总里程",
+    "quick": "无需下载。直接在 CAM 中打开，或将网址粘贴到网页集成中。"
   }
 };

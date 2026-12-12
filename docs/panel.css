@@ -44,3 +44,4 @@ footer{padding:6px 0 16px}
 [hidden]{display:none!important}
 @media(max-width:800px){main{grid-template-columns:1fr;max-width:540px;padding:20px 0;width:91%}aside{position:static}.dial{width:min(80%,42vh)}.pair{gap:8px}footer{padding-bottom:20px}.birthday>span{width:100%}}
 @media(max-height:650px){aside{position:static}}
+#quick{margin:0 auto 15px;color:#d9c6f4}

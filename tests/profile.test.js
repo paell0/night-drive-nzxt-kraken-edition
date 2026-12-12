@@ -24,7 +24,7 @@ test('UTF-8 web profiles round-trip and invalid settings fall back safely',()=>{
   assert.deepEqual(config.normalize({lang:'__proto__',car:'../',events:'bad',hue:900,fps:1,city:{name:'Bad',lat:1,lon:-200},roads:[]}),config.defaults);
 });
 test('each combination of landscapes routes signs to the next enabled destination',()=>{
-  const body=fs.readFileSync('docs/display.js','utf8').split('// Map enabled')[1].split('\n').slice(1).join('\n').split('window.addEventListener')[0];
+  const body=fs.readFileSync('docs/display.js','utf8').split('// Map enabled')[1].split('\n').slice(1).join('\n');
   for(let mask=1;mask<32;mask++){
     const roads=config.roads.filter((_,i)=>mask&(1<<i));
     const {cycleLength,segmentAt,nextSign}=vm.runInNewContext(body+';({cycleLength,segmentAt,nextSign})',{NightDrive:config,words:strings.en,isRoad:id=>roads.includes(id)});
