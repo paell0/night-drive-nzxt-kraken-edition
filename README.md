@@ -4,6 +4,11 @@
 
 Turn a circular NZXT Kraken Elite display into a synthwave road trip. A minute of driving equals a kilometre. Watch the skyline rise, cross a suspension bridge, or catch the lighthouse on a rainy coast. The display keeps CPU, GPU and coolant temperatures in view.
 
+## Compatibility
+
+- **Kraken Elite** (640 × 640 circular display). We tested Night Drive on this model.
+- **Kraken Z and Kraken**. Night Drive should work on both series because [NZXT lists them as supporting Web Integrations](https://developer.nzxt.com/docs/faq/). We haven't tested Night Drive on either series yet.
+
 ## Use it now with just NZXT CAM
 
 Select **Web Integration** for your Kraken display in NZXT CAM and paste this address. No ZIP, Node.js or background service is needed.
@@ -27,7 +32,7 @@ Open settings in CAM to choose a language, color, city and car. **Save settings*
 | Optional audio-reactive lighting and animated artwork | Yes | — |
 | Lock screen, idle detection and shutdown animation | Yes | — |
 
-Designed for the **640 × 640 circular Kraken Elite**. Other models and resolutions have not been verified. The demo and the settings preview use sample readings. The actual display waits for NZXT CAM telemetry and shows dashes when data is missing.
+The demo and the settings preview use sample readings. The actual display waits for NZXT CAM telemetry and shows dashes when data is missing.
 
 ## Windows quick start
 

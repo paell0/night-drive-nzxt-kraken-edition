@@ -2,7 +2,12 @@
 
 [Probar la demo](https://paell0.github.io/night-drive-nzxt-kraken-edition/demo.html?lang=es) · [Configurar mi Kraken](https://paell0.github.io/night-drive-nzxt-kraken-edition/) · [Descargar ZIP](https://github.com/paell0/night-drive-nzxt-kraken-edition/archive/refs/heads/main.zip) · [English](README.md)
 
-Una autopista animada para la pantalla circular de la Kraken Elite de 640 × 640. Cada minuto de conducción suma un kilómetro. Puedes recorrer la ciudad, la costa, la sierra y el túnel mientras ves las temperaturas de CPU, GPU y líquido. Otros modelos están pendientes de prueba.
+Una autopista animada para la pantalla circular de la Kraken Elite de 640 × 640. Cada minuto de conducción suma un kilómetro. Puedes recorrer la ciudad, la costa, la sierra y el túnel mientras ves las temperaturas de CPU, GPU y líquido.
+
+## Compatibilidad
+
+- **Kraken Elite** (pantalla circular de 640 × 640). Hemos probado Night Drive en este modelo.
+- **Kraken Z y Kraken**. Night Drive debería funcionar en ambas series porque [NZXT confirma que admiten integraciones web](https://developer.nzxt.com/docs/faq/). Aún no hemos probado Night Drive en ellas.
 
 ## Usar solo con NZXT CAM
 
