@@ -36,6 +36,7 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
         await lcd.waitForFunction(()=>window.nzxt?.v1?.onMonitoringDataUpdate&&document.querySelector('#idle-cpu'));
         assert.equal(await lcd.locator('form').count(),0);
         await lcd.evaluate(()=>window.nzxt.v1.onMonitoringDataUpdate({cpus:[{temperature:42}],gpus:[{name:'GPU',temperature:50}],kraken:{liquidTemperature:29}}));
+        await lcd.waitForFunction(()=>document.querySelector('#idle-cpu')?.textContent==='42');
         assert.deepEqual(await lcd.evaluate(()=>['cpu','gpu','pill-val'].map(id=>document.getElementById('idle-'+id).textContent)),['42','50','29°']);
         await page.selectOption('#lang','de');
         await page.click('#save');
