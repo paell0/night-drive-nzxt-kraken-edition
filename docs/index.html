@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Night Drive · NZXT Kraken</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <main>
+    <aside>
+      <header><span class="mark"></span>NZXT KRAKEN <span id="edition"></span></header>
+      <h1>Night Drive</h1>
+      <div class="dial"><iframe title="Night Drive" src="about:blank"></iframe></div>
+      <div class="caption"><span data-t="preview"></span><select id="scene"></select></div>
+      <div class="row links"><a class="primary" id="open" data-t="open"></a><button type="button" id="copy" data-t="copy"></button></div>
+      <input id="url" aria-label="URL" readonly hidden>
+      <p id="privacy" data-t="private"></p>
+      <p><a id="tour" href="demo.html">Demo</a> · <a href="https://github.com/paell0/night-drive-nzxt-kraken-edition">GitHub</a> · <a href="https://github.com/paell0/night-drive-nzxt-kraken-edition/blob/main/LICENSE">PolyForm Noncommercial</a></p><output id="message" aria-live="polite"></output>
+    </aside>
+    <form>
+      <section>
+        <h2 data-t="look"></h2>
+        <div class="pair">
+          <label><span data-t="language"></span><select id="lang"></select></label>
+          <label><span data-t="fps"></span><select id="fps"></select></label>
+        </div>
+        <label><span data-t="hue"></span> <output id="degrees"></output><input id="hue" type="range" min="-180" max="180"></label>
+        <span data-t="sensors"></span><div class="chips" id="sensors"></div>
+      </section>
+      <section>
+        <h2 data-t="trip"></h2>
+        <div class="pair">
+          <label><span data-t="events"></span><select id="events"></select></label>
+          <label><span data-t="car"></span> <small id="mileage"></small><select id="car"></select></label>
+        </div>
+        <span data-t="roads"></span><div class="chips" id="roads"></div>
+        <div class="chips" id="season"></div>
+        <div class="row birthday"><span data-t="birthday"></span><select id="month"></select><select id="day"></select></div>
+      </section>
+      <section>
+        <h2 data-t="weather"></h2>
+        <div class="row"><input id="query" type="search" maxlength="80" autocomplete="off"><button type="button" id="find" data-t="search"></button></div>
+        <div id="results"></div>
+        <div class="row" id="place"><span></span><button type="button" data-t="clear"></button></div>
+        <small><a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · GeoNames</small>
+      </section>
+      <section id="musicOptions">
+        <h2>Spotify</h2>
+        <select id="music" aria-label="Spotify"></select><div id="extras" class="chips"></div>
+      </section>
+      <footer class="row"><button id="reset" type="button" data-t="reset"></button><button class="primary" id="save" data-t="save"></button><output id="status" aria-live="polite"></output></footer>
+    </form>
+  </main>
+  <script src="config.js"></script>
+  <script src="platform.js"></script>
+  <script src="strings.js"></script>
+  <script src="panel.js"></script>
+</body></html>

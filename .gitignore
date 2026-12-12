@@ -1,0 +1,14 @@
+node_modules/
+*.exe
+*.log
+*.tmp
+first-use.txt
+settings.json
+journey.json
+selected-car.txt
+.env*
+*.zip
+test-results/
+.DS_Store
+Thumbs.db
+*.pid

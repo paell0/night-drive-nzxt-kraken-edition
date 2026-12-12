@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Night Drive</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="mode-idle">
+  <main id="screen" class="screen">
+    <!-- Idle Mode Background: Dark Obsidian & Amethyst Silk + Side Load Arcs -->
+    <div class="idle-backdrop" aria-hidden="true">
+      <canvas id="ambient-canvas"></canvas>
+      <div class="idle-ring-outer"></div>
+    </div>
+
+    <!-- Spotify Mode Background: Hybrid Animated Cover Video + Vinyl Fallback + Circular Progress -->
+    <div id="spotify-backdrop" class="spotify-backdrop" aria-hidden="true">
+      <div class="record">
+      <img id="cover-a" class="cover-layer" alt="" />
+      <img id="cover-b" class="cover-layer" alt="" />
+      <div class="vinyl-overlay"></div>
+      </div>
+      <video id="cover-video-a" class="cover-video" muted playsinline preload="auto"></video>
+      <video id="cover-video-b" class="cover-video" muted playsinline preload="auto"></video>
+      <canvas id="last-frame" width="640" height="640"></canvas>
+      <div class="spotify-scrim"></div>
+
+      <canvas id="spectrum" width="640" height="640"></canvas>
+      <!-- Circular Song Progress Ring -->
+      <svg class="spotify-progress-svg" viewBox="0 0 100 100">
+        <circle class="sp-prog-track" cx="50" cy="50" r="47.2" />
+        <circle id="sp-progress-fill" class="sp-prog-fill" cx="50" cy="50" r="47.2"
+                stroke-dasharray="296.57" stroke-dashoffset="296.57"
+                transform="rotate(-90 50 50)" />
+      </svg>
+    </div>
+
+    <!-- Foreground Content: Idle Mode -->
+    <section class="ui-layer ui-idle" >
+      <div class="idle-top">
+        <span class="idle-dot"></span>
+        <span id="idle-date" class="idle-date">---</span>
+        <span class="idle-sep-dot">·</span>
+        <span id="idle-clock" class="idle-clock">--:--</span>
+        <span id="idle-weather-wrap" class="idle-weather-wrap is-hidden">
+          <span class="idle-sep-dot">·</span>
+          <span id="idle-weather-icon" class="idle-weather-icon" aria-hidden="true"></span>
+          <span id="idle-weather-temp" class="idle-weather-temp">--°</span>
+        </span>
+      </div>
+
+      <div class="idle-dock">
+        <div id="idle-cpu-box" class="idle-dock-metric">
+          <span class="idle-label">CPU</span>
+          <div class="idle-value-wrap">
+            <span id="idle-cpu" class="idle-value">--</span><span class="idle-deg">°</span>
+          </div>
+          <span id="idle-cpu-load" class="idle-load">USO --%</span>
+        </div>
+
+        <div class="idle-divider"></div>
+
+        <div id="idle-gpu-box" class="idle-dock-metric">
+          <span class="idle-label">GPU</span>
+          <div class="idle-value-wrap">
+            <span id="idle-gpu" class="idle-value">--</span><span class="idle-deg">°</span>
+          </div>
+          <span id="idle-gpu-load" class="idle-load">USO --%</span>
+        </div>
+
+        <div class="idle-divider"></div>
+
+        <div id="idle-liquid-box" class="idle-dock-metric idle-dock-aux">
+          <div id="idle-pill-content" class="idle-pill-content">
+            <span id="idle-pill-label" class="idle-label">LÍQ</span>
+            <span id="idle-pill-val" class="idle-aux-val"><span id="idle-liquid">--</span><span class="idle-deg">°</span></span>
+            <span id="idle-pill-icon" class="pill-icon-wrap" aria-hidden="true">
+              <svg class="drop-icon" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2.75C12 2.75 5.5 10.1 5.5 14.5C5.5 18.09 8.41 21 12 21C15.59 21 18.5 18.09 18.5 14.5C18.5 10.1 12 2.75 12 2.75Z"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Foreground Content: Gaming Telemetry Mode -->
+    <section class="ui-layer ui-gaming" >
+      <div class="gaming-top">
+        <span class="gaming-dot"></span>
+        <span class="gaming-badge">GAMING</span>
+      </div>
+
+      <div class="gaming-grid">
+        <div id="gm-cpu-box" class="gm-metric">
+          <span class="gm-label">CPU</span>
+          <div class="gm-val-wrap">
+            <span id="gm-cpu" class="gm-val">--</span><span class="gm-deg">°</span>
+          </div>
+          <div class="gm-bar-track"><span id="gm-cpu-bar" class="gm-bar-fill"></span></div>
+          <span id="gm-cpu-load" class="gm-sub">USO --%</span>
+        </div>
+
+        <div class="gm-divider"></div>
+
+        <div id="gm-gpu-box" class="gm-metric">
+          <span class="gm-label">GPU</span>
+          <div class="gm-val-wrap">
+            <span id="gm-gpu" class="gm-val">--</span><span class="gm-deg">°</span>
+          </div>
+          <div class="gm-bar-track"><span id="gm-gpu-bar" class="gm-bar-fill"></span></div>
+          <span id="gm-gpu-load" class="gm-sub">USO --%</span>
+        </div>
+      </div>
+
+      <div class="gaming-bottom-pill">
+        <div id="gm-liquid-box" class="gm-mini">
+          <span class="gm-mini-lbl">LÍQ</span>
+          <span class="gm-mini-val"><span id="gm-liquid">--</span>°</span>
+        </div>
+        <div class="gm-mini-sep"></div>
+        <div class="gm-mini">
+          <span class="gm-mini-lbl">RAM</span>
+          <span class="gm-mini-val"><span id="gm-ram">--</span>%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Foreground Content: AFK / Luxury Clock Mode -->
+    <section class="ui-layer ui-afk" >
+      <div class="afk-top">
+        <span id="afk-weekday" class="afk-weekday">---</span>
+      </div>
+
+      <div class="afk-center">
+        <div class="afk-time-wrap">
+          <span id="afk-hours" class="afk-hours">--</span>
+          <span class="afk-colon">:</span>
+          <span id="afk-mins" class="afk-mins">--</span>
+        </div>
+        <div id="afk-date-full" class="afk-date-full">-- ---</div>
+      </div>
+
+      <div id="afk-weather-pill" class="afk-weather-pill is-hidden">
+        <span id="afk-weather-icon" class="idle-weather-icon" aria-hidden="true"></span>
+        <span id="afk-weather-temp" class="afk-weather-temp">--°</span>
+      </div>
+    </section>
+
+    <!-- Foreground Content: Spotify Mode -->
+    <section class="ui-layer ui-spotify" >
+      <div class="spotify-top">
+        <div class="eq-bars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <div class="spotify-temps-card">
+        <div id="sp-cpu-box" class="sp-metric">
+          <span class="sp-label">CPU</span>
+          <span class="sp-val"><span id="sp-cpu">--</span><span class="sp-deg">°</span></span>
+        </div>
+        <div class="sp-sep"></div>
+        <div id="sp-gpu-box" class="sp-metric">
+          <span class="sp-label">GPU</span>
+          <span class="sp-val"><span id="sp-gpu">--</span><span class="sp-deg">°</span></span>
+        </div>
+        <div class="sp-sep"></div>
+        <div id="sp-liquid-box" class="sp-metric">
+          <span class="sp-label">LÍQ</span>
+          <span class="sp-val sp-val-liquid"><span id="sp-liquid">--</span><span class="sp-deg">°</span></span>
+        </div>
+      </div>
+
+      <div class="track-info">
+        <div id="title-wrap" class="marquee-wrap">
+          <span id="track-title" class="track-title marquee-inner"></span>
+        </div>
+        <div id="artist-wrap" class="marquee-wrap">
+          <span id="track-artist" class="track-artist marquee-inner"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="platform.js"></script>
+  <script src="strings.js"></script>
+  <script src="display.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

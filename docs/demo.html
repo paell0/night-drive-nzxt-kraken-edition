@@ -1,0 +1,50 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Night Drive · NZXT Kraken Elite</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+.scope{overflow:hidden}
+iframe{width:100%;height:100%;border:0;display:block}
+nav{display:flex;gap:16px;margin-top:12px}
+a{color:#d8baff;font-size:14px;text-underline-offset:4px}
+a:hover{color:white}
+:root{color-scheme:dark;--edge:#373143;--lav:#d2b7ff}
+body{background:radial-gradient(ellipse at 29% 42%,#211136,transparent 52%),#0b0910;color:#f5f0ff;font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+.showcase{max-width:1180px;margin:auto;padding:clamp(16px,3vw,42px);display:grid;grid-template-columns:1.26fr 1fr;align-items:center;gap:clamp(25px,5vw,74px);min-height:100svh}
+.instrument{min-width:0;width:min(100%,72vh,620px);margin:auto}
+.scope{border-radius:50%;aspect-ratio:1;margin:8px;box-shadow:0 0 0 1px #8f76ac,0 0 0 5px #130e1a,0 0 0 6px #493658,0 22px 66px #10062099}
+.screen{color:white;line-height:normal}
+.deck{min-width:0}
+.eyebrow,.legend,.count{font:600 11px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--lav)}
+h1{font-size:clamp(32px,4vw,58px);letter-spacing:-.055em;font-weight:600;line-height:1.1;margin:6px 0 10px}
+p{color:#c6bdd3;max-width:46ch}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.transport{margin:24px auto 0;justify-content:center}
+button,select{font:inherit;font-size:14px;color:inherit;background:#17141f;cursor:pointer;border:1px solid var(--edge);border-radius:9px;padding:9px 13px;min-height:40px}
+button:hover,select:hover{border-color:#a786cf}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #dfaaff;outline-offset:3px}
+button[aria-pressed=true]{background:#35244c;border-color:#9673c7;color:#ecdfff}
+#auto{background:var(--lav);color:#1e102e;border:0;min-width:165px;font-weight:600}
+#back,#forward{font-size:21px;padding:2px 14px}
+.legend{margin:20px 0 8px;display:flex;justify-content:space-between}
+#now{font:500 14px system-ui;letter-spacing:0;text-transform:none;color:white}
+#hours,#day{accent-color:#c49af9;width:100%;margin:7px 0}
+.scenes{display:flex;flex-wrap:wrap;gap:6px}
+.scenes button{flex:auto}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+select{width:100%;min-width:0}
+#sceneName{text-align:center;margin-top:17px;font-size:16px}
+.count{margin-right:10px}
+.progress{height:2px;background:#30293c;margin:12px auto;width:64%;overflow:hidden}
+#fill{height:100%;background:#c59dfc;transform-origin:left}
+.note{font-size:12px;color:#aca3ba;border-top:1px solid var(--edge);margin-top:20px;padding-top:13px}
+@media(min-width:761px) and (max-height:850px){.legend{margin:12px 0 5px}.showcase{padding-block:14px}.note{margin-top:12px;padding-top:8px}h1{font-size:38px}#hours,#day{margin:2px 0}button,select{min-height:36px;padding:7px 10px}}
+@media(max-width:760px){.showcase{grid-template-columns:1fr;gap:14px;max-width:540px;padding:18px}.deck{display:contents}.intro{grid-row:1}.intro h1{font-size:30px}.intro p{font-size:13px}.instrument{width:min(100%,44svh);min-width:min(100%,278px)}.transport{margin-top:14px}.legend{margin-top:12px}.note{margin:0}#sceneName{margin-top:10px}.progress{margin-bottom:0}button,select{padding:8px 10px}.pair{gap:7px}}
+</style></head>
+<body><div class="showcase"><div class="instrument">
+<div class="scope mode-idle"><iframe id="screen" title="Night Drive"></iframe></div>
+<div class="transport row"><button id="back" aria-label="Anterior">←</button><button id="auto"></button><button id="forward" aria-label="Siguiente">→</button></div>
+<div id="sceneName"><span class="count" id="counter"></span><span id="current"></span></div><div class="progress"><div id="fill"></div></div>
+</div><div class="deck"><header class="intro"><div class="eyebrow">NZXT Kraken Elite &nbsp; / &nbsp; LCD 640 × 640</div><h1>Night Drive</h1><p id="lead"></p><nav><a href="./" id="settings"></a><a id="language"></a><a href="https://github.com/paell0/night-drive-nzxt-kraken-edition">GitHub ↗</a></nav></header>
+<div><div class="legend" id="routeTitle"></div><div class="scenes" id="roads"></div>
+<label class="legend" for="hours"><span id="timeTitle"></span><output id="now"></output></label><input id="hours" type="range" min="0" max="1439" value="1330"><label class="legend" for="day"><span id="moon"></span><output id="dayLabel"></output></label><input id="day" type="range" min="1" max="31" value="18">
+<div class="pair" id="options"></div></div>
+<div class="note" id="foot"></div></div></div>
+<script src="demo.js"></script></body></html>

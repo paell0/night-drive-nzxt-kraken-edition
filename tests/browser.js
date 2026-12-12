@@ -1,0 +1,102 @@
+'use strict';
+const {chromium}=require('playwright');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {fork}=require('node:child_process');
+const assert=require('node:assert/strict');
+const root=fs.mkdtempSync(path.join(os.tmpdir(),'night-drive-test-'));
+fs.copyFileSync('server.js',path.join(root,'server.js'));
+fs.cpSync('docs',path.join(root,'docs'),{recursive:true});
+const port=20000+Math.floor(Math.random()*20000),base='http://127.0.0.1:'+port;
+const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,NIGHT_DRIVE_TEST:'1'}});
+(async()=>{
+  let browser;
+  try{
+    browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
+    const errors=[];
+    for(const web of [false,true]){
+      const context=await browser.newContext({viewport:{width:1250,height:910},locale:'en-GB'});
+      context.setDefaultTimeout(5000);
+      context.on('page',p=>p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack.slice(0,350))}));
+      if(web)await context.route('**/platform.js',r=>r.fulfill({path:path.resolve('docs/platform.js')}));
+      await context.route('https://geocoding-api.open-meteo.com/**',r=>r.fulfill({json:{results:[{name:'London',country:'UK',latitude:51.51,longitude:-.12}]}}));
+      await context.route('https://api.open-meteo.com/**',r=>r.fulfill({json:{current:{temperature_2m:14,weather_code:63,is_day:0,wind_speed_10m:5}}}));
+      const page=await context.newPage();
+      await page.goto(base+'/');
+      const frame=page.frameLocator('iframe');
+      await frame.locator('#idle-cpu').getByText('47').waitFor();
+      await page.waitForTimeout(800);
+      if(process.env.SHOTS&&!web)await page.screenshot({path:'panel.png'});
+      if(process.env.SHOTS)await page.screenshot({path:'../'+(web?'web':'desktop')+'-panel.png',fullPage:true});
+      const screen=await context.newPage();
+      await screen.goto(base+'/display.html');
+      await screen.waitForFunction(()=>window.nzxt?.v1?.onMonitoringDataUpdate);
+      assert.equal(await screen.locator('#idle-cpu').innerText(),'--');
+      await page.selectOption('#lang','zh');
+      await page.locator('#city').uncheck();
+      await page.selectOption('#scene','coast');
+      await page.locator('#gpu').uncheck();
+      await page.fill('#query','London');await page.click('#find');await page.click('#results button');
+      await page.selectOption('#month','2');await page.selectOption('#day','29');
+      await page.selectOption('#events','off');
+      await page.selectOption('#fps','24');
+      await page.click('#save');
+      await page.locator('#status').getByText('已保存').waitFor();
+      if(web){
+        const url=await page.evaluate(()=>target(false));await screen.goto(url);
+      }
+      await screen.waitForFunction(()=>document.documentElement.lang==='zh'&&window.nzxt?.v1);
+      await screen.waitForFunction(()=>document.querySelector('#idle-weather-temp').textContent==='14°');
+      await screen.evaluate(()=>window.nzxt.v1.onMonitoringDataUpdate({cpus:[{temperature:51,load:.2}],gpus:[{name:'GPU',temperature:45,load:.3}],kraken:{liquidTemperature:31}}));
+      assert.equal(await screen.locator('#idle-cpu').innerText(),'51');
+      assert.equal(await screen.locator('#idle-gpu-box').isVisible(),false);
+      await page.reload();assert.equal(await page.inputValue('#day'),'29');
+      for(const lang of await page.locator('#lang option').evaluateAll(nodes=>nodes.map(n=>n.value))){
+        await page.selectOption('#lang',lang);
+        await page.setViewportSize({width:360,height:800});
+        assert(await page.evaluate(()=>document.body.scrollWidth<=360),lang);
+      }
+      await page.selectOption('#lang','en');
+      await page.waitForTimeout(600);
+      if(process.env.SHOTS)await page.screenshot({path:'../mobile-panel.png',fullPage:true});
+      if(web){
+        const tour=await context.newPage();
+        const calls=[];
+        tour.on('request',req=>calls.push(req.url()));
+        for(const lang of ['en','es']){
+          await tour.goto(base+'/demo.html?lang='+lang);
+          await tour.waitForFunction(()=>typeof document.querySelector('iframe').contentWindow.showScene==='function');
+          const lcd=tour.frameLocator('iframe');
+          await lcd.locator('#idle-cpu').getByText(/^4[3-9]$/).waitFor();
+          await tour.waitForTimeout(780);
+          if(process.env.SHOTS)await tour.screenshot({path:'../tour-'+lang+'.png'});
+          assert.equal(await tour.locator('html').getAttribute('lang'),lang);
+          assert.equal(await lcd.locator('html').getAttribute('lang'),lang);
+          await tour.click('#auto');
+          for(const id of ['#roads button','#forward','select option']){
+            const n=id==='#forward'?14:await tour.locator(id).count();
+            for(let i=0;i<n;i++){
+              await tour.evaluate(([id,i])=>{
+                const el=document.querySelectorAll(id)[i]||document.querySelector(id);
+                if(id==='select option'){el.selected=true;el.parentElement.onchange()}else el.click();
+              },[id,i]);
+              await tour.waitForTimeout(46);
+            }
+          }
+          await tour.selectOption('#screenMode',{index:1});
+          await lcd.locator('#track-title').getByText('Eclipse').waitFor({state:'attached'});
+          await tour.setViewportSize({width:370,height:820});
+          assert(await tour.evaluate(()=>document.body.scrollWidth<=370));
+        }
+        assert(!calls.some(url=>url.includes('/api/')||url.startsWith('https://')));
+        await tour.close();
+      }
+      await context.close();
+      console.log(web?'Web passed':'Desktop passed');
+    }
+    assert.deepEqual(errors,[]);
+  }finally{
+    await browser?.close();
+    child.kill();
+    fs.rmSync(root,{recursive:true,force:true,maxRetries:4});
+  }
+})().catch(err=>{console.error(err);process.exitCode=1});

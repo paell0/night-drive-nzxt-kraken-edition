@@ -1,0 +1,62 @@
+'use strict';
+const params=new URLSearchParams(location.search);
+const demo=params.has('demo') && window.parent!==window;
+const preview=demo||(params.has('preview') && window.parent!==window);
+const local=desktop!==null&&!preview;
+const profile=demo?NightDrive.normalize({lang:params.get('demo')}):local?NightDrive.normalize(desktop.prefs):NightDrive.decode(params.get('config')||location.hash.slice(1).split('?')[0]);
+const locale=NightDrive.language(profile);
+const words=strings[locale];
+document.documentElement.lang=locale;
+document.querySelector('#ambient-canvas').style.filter=profile.hue?'hue-rotate('+profile.hue+'deg)':'none';
+const installed=local?desktop.installed:NightDrive.read('installed',0)||Date.now();
+if(!preview&&!local)NightDrive.write('installed',installed);
+const firstDay=new Date(installed);
+const isRoad=id=>profile.roads.includes(id);
+for(const key of ['cpu','gpu','liquid']){
+  if(!profile[key])for(const mode of ['idle','sp','gm']){
+    document.getElementById(mode+'-'+key+'-box').hidden=true;
+  }
+}
+document.getElementById('gm-ram').closest('.gm-mini').hidden=!profile.cycle||!profile.liquid;
+document.querySelector('.gaming-bottom-pill').hidden=!profile.liquid;
+for(const div of document.querySelectorAll('.idle-divider,.gm-divider,.sp-sep,.gm-mini-sep')){
+  div.hidden=div.previousElementSibling.hidden||div.nextElementSibling.hidden;
+}
+for(const group of document.querySelectorAll('.idle-dock,.spotify-temps-card,.gaming-grid')){
+  if(!group.querySelector('[id$="-box"]:not([hidden])'))group.hidden=true;
+}
+for(const el of document.querySelectorAll('.sp-label,.gm-mini-lbl,.idle-label')){
+  if(el.textContent==='LÍQ')el.textContent=words.cool;
+}
+for(const el of document.querySelectorAll('.idle-load,.gm-sub'))el.textContent=words.load+' --%';
+async function weatherReport(){
+  if(!profile.city||preview)return null;
+  const {lat,lon}=profile.city;
+  const url=new URL('https://api.open-meteo.com/v1/forecast');
+  url.search=new URLSearchParams({latitude:lat,longitude:lon,current:'temperature_2m,weather_code,is_day,wind_speed_10m'});
+  const response=await fetch(url,{referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)});
+  if(!response.ok)throw Error('Weather unavailable');
+  const w=(await response.json()).current;
+  return {available:true,temp:Math.round(w.temperature_2m),code:w.weather_code,isDay:!!w.is_day,wind:w.wind_speed_10m};
+}
+// Map enabled segments onto the original hour-long artwork timeline.
+const durations=[900,900,900,810,90];
+let cycleLength=0;
+const segments=NightDrive.roads.map((key,i)=>({key,start:[0,900,1800,2700,3510][i],duration:durations[i],i}))
+  .filter(s=>isRoad(s.key));
+for(const seg of segments){seg.offset=cycleLength;cycleLength+=seg.duration}
+function segmentAt(seconds){
+  const pos=seconds%cycleLength;
+  const seg=segments.find(v=>pos<v.offset+v.duration)||segments[0];
+  return {seg,pos:pos-seg.offset,next:segments[(segments.indexOf(seg)+1)%segments.length]};
+}
+function landscapeTime(seconds){
+  const {seg,pos}=segmentAt(seconds);
+  return seg.start+pos;
+}
+function nextSign(seconds){
+  const {seg,pos,next}=segmentAt(seconds);
+  return {at:seconds+seg.duration-pos,name:words[next.key],code:String(next.i+1).padStart(2,'0')};
+}
+
+window.addEventListener('hashchange',()=>location.reload());

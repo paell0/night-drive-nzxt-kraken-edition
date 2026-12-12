@@ -1,0 +1,63 @@
+# Night Drive · NZXT Kraken Edition
+
+[Try the interactive demo](https://paell0.github.io/night-drive-nzxt-kraken-edition/demo.html?lang=en)  ·  [Configure your Kraken](https://paell0.github.io/night-drive-nzxt-kraken-edition/) · [Español](README.es.md)  ·  [Download ZIP](https://github.com/paell0/night-drive-nzxt-kraken-edition/archive/refs/heads/main.zip)
+
+Turn a circular NZXT Kraken Elite display into a synthwave road trip. A minute of driving equals a kilometre. Watch the skyline rise, cross a suspension bridge, or catch the lighthouse on a rainy coast. The display keeps CPU, GPU and coolant temperatures in view.
+
+![The Night Drive settings panel with a simulated circular display](panel.png)
+
+## Choose an edition
+
+| | Windows | Web |
+|---|---|---|
+| Animated road, weather, clock and NZXT CAM sensors | Yes | Yes |
+| Garage | Seven cars unlocked by distance | All seven available |
+| Progress | Local file | Browser storage when available |
+| Spotify artwork and track progress | Windows media session | — |
+| Optional audio-reactive lighting and animated artwork | Yes | — |
+| Lock screen, idle detection and shutdown animation | Yes | — |
+
+Designed for the **640 × 640 circular Kraken Elite**. Other models and resolutions have not been verified. The demo and the settings preview use sample readings. The actual display waits for NZXT CAM telemetry and shows dashes when data is missing.
+
+## Windows quick start
+
+1. Install NZXT CAM and [Node.js 22 or later](https://nodejs.org/). Use 64-bit Windows 10 or 11 with Windows PowerShell and .NET Framework 4.x.
+2. Extract the ZIP to a writable folder and double-click **Start.cmd**. The first run compiles the two small C# helpers from source. No npm dependencies are required.
+3. At [the local settings panel](http://127.0.0.1:8766/), choose your language, color, sensors, scenery and event frequency. Select **Save settings**.
+4. Choose **Open in CAM**. If the link handler is unavailable, choose **Copy CAM URL** and paste it into Web Integration in CAM. Use `http://127.0.0.1:8766/display.html` for the LCD. The root address opens the controls.
+5. Play music in the Spotify desktop app. Windows must expose the Spotify media session. The cover and title depend on the metadata Spotify provides.
+
+Run **Start.cmd** before CAM on future boots, or run `Start.cmd -AtLogin` once from a terminal to create a per-user startup shortcut. Remove it with `Start.cmd -RemoveLogin`. **Stop.cmd** stops the local supervisor and its services. Before deleting the folder, remove the shortcut and stop the app. For updates, keep `settings.json`, `journey.json` and `first-use.txt` in your installation folder.
+
+## Web edition
+
+Serve the contents of [docs](docs) from a static HTTPS host. A GitHub Pages deployment can use the main branch and the /docs directory. No build step is required. For local testing, run `python -m http.server 8000 --bind 127.0.0.1 --directory docs` and visit [the web panel](http://127.0.0.1:8000/).
+
+Use **Copy CAM URL** after each change and replace the Web Integration URL in CAM. The web edition stores a profile in the URL fragment so CAM can use settings from a different browser. **Keep the generated URL private.** It contains the settings, including any chosen city coordinates and birthday. Share the plain panel URL instead. The Windows edition uses a fixed local URL and refreshes the LCD after saving.
+
+## Customize the drive
+
+- The panel follows the system language or uses English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Russian or Simplified Chinese.
+- Select the landscapes to include. The selector under the preview jumps between them without advancing your actual journey. Seasonal events and random events have separate controls.
+- Choose a frame cap between 15 and 60 FPS. The display lowers the cap while gaming or parked. Fixed overlays drift slowly by up to two pixels.
+- The city and birthday fields are optional. Only the month and day of a birthday are used. With no city, the sky uses a generic northern latitude.
+
+## Privacy and credits
+
+The Windows service binds to loopback on port 8766. Local programs may access its display data. Do not expose the port to the internet. No project analytics, Spotify login or API keys are required.
+
+- The Windows helper reads Spotify metadata, lock state and idle time locally. The optional spectrum helper analyses **system playback** in memory and sends twelve levels to the local display. It does not record a file or use the microphone.
+- Animated covers are off by default. Enabling them sends artist, album and track searches to Apple and may load media from its CDN. Availability varies.
+- Searching for a city sends the search text to [Open-Meteo](https://open-meteo.com/) using GeoNames data. Once selected, the screen requests weather for the rounded coordinates. No IP geolocation is used.
+- Selected bright star positions come from Hipparcos via [D3-Celestial](https://github.com/ofrohn/d3-celestial). The sky combines these stars with decorative points.
+- The [NZXT CAM integration](https://developer.nzxt.com/docs/development/) is a community project. NZXT, Spotify, Apple and the vehicle brands are independent of this project. Third-party marks, album art and external data remain subject to their respective terms.
+
+## License and contributions
+
+Copyright © 2026 paell0. Night Drive is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You can use, modify, fork and redistribute the project for permitted noncommercial purposes. Keep the license or its URL and all required notices with copies. Selling Night Drive, bundling it into paid products or offering it as a paid service is outside this permission.
+
+[Pull requests are welcome](CONTRIBUTING.md). Please submit changes under the same license.
+
+## Development
+
+Run `npm test` with Node.js 22+. For browser tests, install Playwright locally with `npm install --no-save playwright`, run `npx playwright install chromium`, then `npm run smoke`. The browser tests use temporary settings, simulated telemetry and mocked weather. They do not start the Windows media helpers or change CAM. To run the local service in the foreground after compiling the helpers, use `npm start`.
