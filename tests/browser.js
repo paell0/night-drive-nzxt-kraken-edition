@@ -109,6 +109,10 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
             const sky=()=>tour.evaluate(()=>document.querySelector('iframe').contentDocument.querySelector('#ambient-canvas').getContext('2d').getImageData(471,286,1,1).data[0]);
             await tour.waitForTimeout(600);
             assert(await sky()>100);
+            await tour.goto(base+'/demo.html?lang=es&holiday=october');
+            await tour.waitForFunction(()=>document.querySelector('#holiday')?.selectedIndex===7);
+            await tour.waitForTimeout(600);
+            assert(await sky()<100);
             await tour.selectOption('#holiday',{index:0});
             await tour.waitForTimeout(300);
             assert(await sky()<100);

@@ -12,7 +12,7 @@ const menus={
  vehicle:['Garaje|Garage','Countach','911 Turbo','F40','Skyline R34','RX-7','Nova GT','Perla|Pearl'],
  screenMode:['Pantalla|Display','Viaje|Drive','Spotify · Ruta|Spotify · Road','Spotify · Portada|Spotify · Cover','Fin de canción|Track ending','Gaming','Aparcamiento|Parked','Sin señal|No signal','CPU caliente|Hot CPU'],
  eventId:['Eventos|Events','Sin evento|None','Pórtico|Road sign','Gasolinera|Gas station','Nitro','Adelantamiento|Overtaking','De frente|Oncoming','Cambio de carril|Lane change','Aurora','Estrellas fugaces|Meteors','Avión|Plane','Satélite|Satellite','Cometa|Comet','OVNI|UFO','Luciérnagas|Fireflies','Deseo|Wish','Destello|Flare','Kilometraje|Mileage','Eclipse total|Total eclipse','Bandada|Birds','Banco de niebla|Mountain mist','Llegada a la ciudad|City approach','Salida del túnel|Tunnel exit'],
- holiday:['Calendario|Calendar','Día normal|Normal day','Navidad|Christmas','Reyes|Three Kings','Halloween','Año Nuevo|New Year','Cumpleaños|Birthday','Aniversario|Anniversary'],
+ holiday:['Calendario|Calendar','Día normal|Normal day','Navidad|Christmas','Reyes|Three Kings','Halloween · 31 oct|Halloween · Oct 31','Año Nuevo|New Year','Cumpleaños|Birthday','Aniversario|Anniversary','Octubre · Adornos|October · Decorations'],
  session:['Sesión|Session','En marcha|Driving','Arranque|Startup','Bienvenida|Welcome','Reanudar|Resume','Apagado|Shutdown']};
 let road=0,seq=0,autoRun=!matchMedia('(prefers-reduced-motion: reduce)').matches,epoch=0;
 const events=['','sign','station','nitro','traffic_overtake','traffic_oncoming','lane','aurora','meteor','plane','sat','comet','ufo','fireflies','wish','flare','km','total','flock','mist','arrival','exit'];
@@ -69,8 +69,9 @@ $('back').onclick=()=>visit(seq-1);$('forward').onclick=()=>visit(seq+1);
 $('auto').onclick=()=>{autoRun=!autoRun;if(autoRun)visit(seq);else statusLine()};
 $('screen').onload=()=>{
   visit(seq);
-  if(new URLSearchParams(location.search).get('holiday')==='halloween'){
-    $('holiday').selectedIndex=3;
+  const holidayParam=new URLSearchParams(location.search).get('holiday');
+  if(holidayParam==='halloween'||holidayParam==='october'){
+    $('holiday').selectedIndex=holidayParam==='october'?7:3;
     manual('holiday');
   }
 };

@@ -2238,13 +2238,12 @@ function localMoments(d,day){
     const k=Math.max(0,1-p);
     return 640*bend*(.132*Math.cos(driveTime*.092)*k**6-.026*Math.sin(driveTime*.092)*Math.sin(p*4)*k);
   }
-  let festive=false, christmas=false, kings=false;
+  let october=false, halloween=false, festive=false, christmas=false, kings=false;
   function calendarFor(d){
     const key=(d.getMonth()+1)*100+d.getDate();
     if(key===101 && d.getHours()===0 && d.getMinutes()<5)return 'year';
     if(profile.birthday===String(key).padStart(4,'0').replace(/(..)(..)/,'$1-$2'))return 'birthday';
     if(d.getMonth()===firstDay.getMonth()&&d.getDate()===firstDay.getDate()&&d.getFullYear()>firstDay.getFullYear())return 'anniv';
-    if(key===1031)return 'halloween';
     if(key>=1201 || key<=106)return 'winter';
     return '';
   }
@@ -2260,6 +2259,8 @@ function localMoments(d,day){
     calendar=profile.calendar?calendarFor(d):'';
     // Seasonal decorations coexist with the anniversary and midnight fireworks.
     const key=(d.getMonth()+1)*100+d.getDate();
+    october=profile.calendar&&d.getMonth()===9;
+    halloween=october&&key===1031;
     festive=profile.calendar&&(key>=1201 || key<=106);
     christmas=festive&&(key===1224 || key===1225);
     kings=festive&&(key===105 || key===106);
@@ -2327,7 +2328,7 @@ function localMoments(d,day){
     let pick='';
     if(roadEvent())return true;
     if(driveTime>=nextKm){pick='km';nextKm=driveTime+600}
-    else if(calendar==='halloween' && Math.random()<.25)pick='bats';
+    else if(october && Math.random()<(halloween ? .25 : .12))pick='bats';
     else if(!weatherMood.cloudCover && driveTime>=nextSky){
       const night=tint.stars>.6;
       pick=night?(Math.random()<.2?'aurora':Math.random()<.5?'sat':'plane'):'plane';
@@ -2695,7 +2696,7 @@ function crystal(t){
 
     // 1. Deep obsidian-to-royal-violet night sky gradient
     const sky = ctx.createLinearGradient(0, 0, 0, ch);
-    const halloween=calendar==='halloween';
+
     if(halloween){
       sky.addColorStop(0,'#10081e');
       sky.addColorStop(.16,'#3b142c');
@@ -2943,7 +2944,7 @@ function crystal(t){
       if (p.side < 0) ctx.scale(-1, 1);
       ctx.rotate((prof.tilt||0)+Math.min(.026,weatherMood.wind*.0008)*Math.sin(t*1.35+p.extraOffset*27)*p.side);
       ctx.drawImage(spr.wire, -palmW * anchorX, -palmH, palmW, palmH);
-      if(halloween)hangingCharm(spr.wire,-palmW*anchorX,palmW,palmH,t,p.slot);
+      if(october)hangingCharm(spr.wire,-palmW*anchorX,palmW,palmH,t,p.slot);
       else palmLights(spr.wire,-palmW*anchorX,palmW,palmH,t);
 
       // Triple-trunk oasis cluster: add a shorter companion wireframe royal palm beside the base
@@ -3519,9 +3520,10 @@ window.showScene=({time,road,id,m,s,c,holiday,vehicle})=>{
  if(s===4)delayId=setTimeout(()=>displayUpdate({closing:false}),3600);
  trafficCars.length=0;Object.assign(evt,{active:null,site:null,t:0,nextIn:999,laneTarget:0,lanePos:0,laneVel:0,blinkSide:0,speedBoost:0});
  for(const p of palmInstances)p.roadside=false;
- calendar=['','winter','winter','halloween','year','birthday','anniv'][holiday];
+ calendar=['','winter','winter','halloween','year','birthday','anniv','october'][holiday];
+ halloween=holiday===3;october=halloween||holiday===7;
  festive=[1,2,4].includes(holiday);christmas=holiday===1;kings=holiday===2;
- special=s===2?'welcome':holiday>=4?calendar:'';specialTime=0;
+ special=s===2?'welcome':holiday>=4&&holiday<=6?calendar:'';specialTime=0;
  lastRenderedMinute=-1;updateClock(d);tint=palette(d);lastTint=Date.now();
  demoWeather={available:true,code:[0,2,1,45,63,95,73,0][c],wind:c===2?65:10,isDay:hr>=7&&hr<20,temp:[21,17,18,8,12,14,-2,16][c]};pollWeather();
  highway=m!==2;scope.classList.toggle('musical',highway);
@@ -3534,7 +3536,7 @@ window.showScene=({time,road,id,m,s,c,holiday,vehicle})=>{
  }else if(['nitro','traffic_overtake','traffic_oncoming','lane','meteor','flare'].includes(id))triggerRandomEvent(id);
  else if(['flock','mist','arrival','exit'].includes(id))return;
  else if(id)surprise(id,id==='km'?6.5:12);
- else if(holiday===3)surprise('bats',9);
+ else if(october)surprise('bats',9);
  else if(c===5)triggerRandomEvent('lightning');
 }
 ;
