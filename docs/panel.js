@@ -71,6 +71,7 @@ function refresh(){
   $('message').textContent=$('status').textContent='';
   $('url').hidden=true;
   $('degrees').textContent=draft.hue+'°';
+  document.documentElement.style.setProperty('--preview-hue',draft.hue+'deg');
   $('cycle').disabled=!draft.liquid;
   $('month').disabled=!draft.calendar;
   $('day').disabled=!draft.calendar||!$('month').value;

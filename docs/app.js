@@ -492,7 +492,10 @@
   }
 
   function resetSpotifyAccent() {
-    setSpotifyAccent(272, 0.92, 0.75); // Default amethyst #c084fc
+    albumHue=272;
+    for(const key of ['--sp-accent','--sp-accent-soft','--sp-accent-glow']){
+      document.documentElement.style.removeProperty(key);
+    }
   }
 
   function extractCoverAccent(img) {

@@ -69,6 +69,16 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
       await screen.goto(base+'/display.html');
       await screen.waitForFunction(()=>window.nzxt?.v1?.onMonitoringDataUpdate);
       assert.equal(await screen.locator('#idle-cpu').innerText(),'--');
+      const colors=()=>frame.locator('.idle-dock').evaluate(el=>{
+        const css=sel=>getComputedStyle(el.ownerDocument.querySelector(sel));
+        return [css('.idle-date').color,css('.idle-dock').borderTopColor,css('.idle-dock').backgroundImage,
+          css('.idle-ring-outer').boxShadow,css('.idle-label').color,css('.idle-value').textShadow];
+      });
+      const original=await colors();
+      await page.locator('#hue').fill('120');
+      await frame.locator('#ambient-canvas[style*="120deg"]').waitFor();
+      const tinted=await colors();
+      original.forEach((color,i)=>assert.notEqual(tinted[i],color,'theme element '+i));
       await page.selectOption('#lang','zh');
       await page.locator('#city').uncheck();
       await page.selectOption('#scene','coast');
@@ -96,6 +106,7 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
       await screen.waitForFunction(()=>document.querySelector('#idle-weather-temp').textContent==='14°');
       await screen.evaluate(()=>window.nzxt.v1.onMonitoringDataUpdate({cpus:[{temperature:51,load:.2}],gpus:[{name:'GPU',temperature:45,load:.3}],kraken:{liquidTemperature:31}}));
       assert.equal(await screen.locator('#idle-cpu').innerText(),'51');
+      assert.equal(await screen.locator('.idle-dock').evaluate(el=>getComputedStyle(el).borderTopColor),tinted[1]);
       assert.equal(await screen.locator('#idle-gpu-box').isVisible(),false);
       await page.reload();assert.equal(await page.inputValue('#day'),'29');
       for(const lang of await page.locator('#lang option').evaluateAll(nodes=>nodes.map(n=>n.value))){

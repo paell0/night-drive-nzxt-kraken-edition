@@ -10,7 +10,28 @@ const profile=linked?NightDrive.normalize(NightDrive.read('prefs',null)):demo?Ni
 const locale=NightDrive.language(profile);
 const words=strings[locale];
 document.documentElement.lang=locale;
-document.querySelector('#ambient-canvas').style.filter=profile.hue?'hue-rotate('+profile.hue+'deg)':'none';
+// Rotate only the decorative palette, leaving alerts and album art intact.
+if(profile.hue){
+  const filter='hue-rotate('+profile.hue+'deg)';
+  document.querySelector('#ambient-canvas').style.filter=filter;
+  const root=document.documentElement;
+  const style=getComputedStyle(root);
+  const keys=Array.from(style).filter(key=>key.startsWith('--tone-'));
+  if(keys.length){
+    // Sample all colors once using the same hue rotation as the road.
+    const swatch=document.createElement('canvas');
+    swatch.width=keys.length;
+    swatch.height=1;
+    const paint=swatch.getContext('2d');
+    paint.filter=filter;
+    keys.forEach((key,i)=>{
+      paint.fillStyle='rgb('+style.getPropertyValue(key)+')';
+      paint.fillRect(i,0,1,1);
+    });
+    const pixels=paint.getImageData(0,0,keys.length,1).data;
+    keys.forEach((key,i)=>root.style.setProperty(key,pixels.slice(i*4,i*4+3).join(',')));
+  }
+}
 const installed=local?desktop.installed:NightDrive.read('installed',0)||Date.now();
 if(!preview&&!local)NightDrive.write('installed',installed);
 const firstDay=new Date(installed);

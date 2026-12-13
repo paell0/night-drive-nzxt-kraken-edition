@@ -1,15 +1,43 @@
 :root {
-  --pearl-bg: #0c0816;
+  --tone-accent: 192, 132, 252;
+  --tone-soft: 216, 180, 254;
+  --tone-glow: 168, 85, 247;
+  --tone-deep: 139, 92, 246;
+  --tone-pale: 233, 213, 255;
+  --tone-mist: 240, 232, 255;
+  --tone-frost: 240, 234, 255;
+  --tone-ice: 243, 232, 255;
+  --tone-snow: 245, 236, 255;
+  --tone-shine: 245, 233, 255;
+  --tone-caption: 236, 217, 255;
+  --tone-glass: 8, 5, 18;
+  --tone-card: 15, 10, 26;
+  --tone-panel: 16, 11, 28;
+  --tone-dock-top: 25, 17, 43;
+  --tone-dock-bottom: 13, 9, 26;
+  --tone-base: 12, 8, 22;
+  --tone-page: 13, 10, 20;
+  --tone-record: 18, 13, 29;
+  --tone-sky: 27, 18, 48;
+  --tone-horizon: 16, 10, 31;
+  --tone-night: 7, 5, 13;
+  --tone-shade: 14, 10, 24;
+  --tone-shadow: 10, 7, 18;
+  --tone-black: 6, 4, 12;
+  --tone-edge: 8, 5, 15;
+  --tone-ink: 8, 4, 19;
+
+  --pearl-bg: rgb(var(--tone-base));
   --plum-ink: #ffffff;
-  --plum-muted: rgba(216, 180, 254, 0.78);
-  --amethyst: #c084fc;
-  --amethyst-deep: #8b5cf6;
-  --lilac: #d8b4fe;
+  --plum-muted: rgba(var(--tone-soft), 0.78);
+  --amethyst: rgb(var(--tone-accent));
+  --amethyst-deep: rgb(var(--tone-deep));
+  --lilac: rgb(var(--tone-soft));
 
   /* Adaptive Spotify Accent (updated dynamically from album cover) */
-  --sp-accent: #c084fc;
-  --sp-accent-soft: rgba(192, 132, 252, 0.34);
-  --sp-accent-glow: rgba(192, 132, 252, 0.72);
+  --sp-accent: rgb(var(--tone-accent));
+  --sp-accent-soft: rgba(var(--tone-accent), 0.34);
+  --sp-accent-glow: rgba(var(--tone-accent), 0.72);
 
   /* Thermal warning colors */
   --warm-color: #fbbf24;
@@ -31,7 +59,7 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #0d0a14;
+  background: rgb(var(--tone-page));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -61,7 +89,7 @@ body {
 }
 
 .idle-backdrop {
-  background: radial-gradient(circle at 42% 32%, #1b1230 0%, #100a1f 52%, #07050d 100%);
+  background: radial-gradient(circle at 42% 32%, rgb(var(--tone-sky)) 0%, rgb(var(--tone-horizon)) 52%, rgb(var(--tone-night)) 100%);
   opacity: 1;
   z-index: 1;
 }
@@ -82,10 +110,10 @@ body.mode-spotify .idle-backdrop {
   position: absolute;
   inset: 4.5%;
   border-radius: 50%;
-  border: 0.24vmin solid rgba(192, 132, 252, 0.14);
+  border: 0.24vmin solid rgba(var(--tone-accent), 0.14);
   box-shadow:
-    inset 0 0 4.5vmin rgba(139, 92, 246, 0.12),
-    0 0 3.5vmin rgba(168, 85, 247, 0.16);
+    inset 0 0 4.5vmin rgba(var(--tone-deep), 0.12),
+    0 0 3.5vmin rgba(var(--tone-glow), 0.16);
   pointer-events: none;
 }
 
@@ -106,12 +134,12 @@ body.mode-afk .idle-arcs-svg {
 
 body.mode-gaming .arc-fill {
   stroke-width: 2.15;
-  filter: drop-shadow(0 0 2.4px rgba(192, 132, 252, 0.95));
+  filter: drop-shadow(0 0 2.4px rgba(var(--tone-accent), 0.95));
 }
 
 .arc-track {
   fill: none;
-  stroke: rgba(216, 180, 254, 0.11);
+  stroke: rgba(var(--tone-soft), 0.11);
   stroke-width: 1.55;
   stroke-linecap: round;
 }
@@ -121,7 +149,7 @@ body.mode-gaming .arc-fill {
   stroke: var(--amethyst);
   stroke-width: 1.65;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 1.4px rgba(192, 132, 252, 0.85));
+  filter: drop-shadow(0 0 1.4px rgba(var(--tone-accent), 0.85));
   transition:
     stroke-dasharray 0.7s cubic-bezier(0.22, 1, 0.36, 1),
     stroke 0.6s ease,
@@ -155,8 +183,8 @@ body.mode-gaming .arc-fill {
   width: 1.4vmin;
   height: 1.4vmin;
   border-radius: 50%;
-  background: radial-gradient(circle, #f5e9ff 0%, #c084fc 55%, rgba(139, 92, 246, 0) 100%);
-  box-shadow: 0 0 2.2vmin rgba(192, 132, 252, 0.95);
+  background: radial-gradient(circle, rgb(var(--tone-shine)) 0%, rgb(var(--tone-accent)) 55%, rgba(var(--tone-deep), 0) 100%);
+  box-shadow: 0 0 2.2vmin rgba(var(--tone-accent), 0.95);
 }
 
 @keyframes orbitSpin {
@@ -168,7 +196,7 @@ body.mode-gaming .arc-fill {
 .spotify-backdrop {
   opacity: 0;
   z-index: 2;
-  background: #120d1d;
+  background: rgb(var(--tone-record));
 }
 
 body.mode-spotify .spotify-backdrop {
@@ -231,9 +259,9 @@ body.mode-spotify .spotify-backdrop:not(.has-video) .cover-layer.visible {
     ),
     radial-gradient(
       circle at 50% 50%,
-      rgba(10, 7, 18, 0) 64%,
-      rgba(8, 5, 15, 0.42) 91%,
-      rgba(6, 4, 12, 0.78) 100%
+      rgba(var(--tone-shadow), 0) 64%,
+      rgba(var(--tone-edge), 0.42) 91%,
+      rgba(var(--tone-black), 0.78) 100%
     );
 }
 
@@ -265,14 +293,14 @@ body.mode-spotify .spotify-backdrop:not(.has-video) .cover-layer.visible {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 42%, rgba(14, 10, 24, 0.14) 0%, rgba(12, 8, 22, 0.56) 72%, rgba(10, 7, 18, 0.82) 100%),
+    radial-gradient(circle at 50% 42%, rgba(var(--tone-shade), 0.14) 0%, rgba(var(--tone-base), 0.56) 72%, rgba(var(--tone-shadow), 0.82) 100%),
     linear-gradient(
       180deg,
-      rgba(12, 8, 22, 0.42) 0%,
-      rgba(12, 8, 22, 0.18) 28%,
-      rgba(12, 8, 22, 0.56) 56%,
-      rgba(10, 7, 18, 0.88) 84%,
-      rgba(10, 7, 18, 0.94) 100%
+      rgba(var(--tone-base), 0.42) 0%,
+      rgba(var(--tone-base), 0.18) 28%,
+      rgba(var(--tone-base), 0.56) 56%,
+      rgba(var(--tone-shadow), 0.88) 84%,
+      rgba(var(--tone-shadow), 0.94) 100%
     );
 }
 
@@ -337,8 +365,8 @@ body.mode-idle .ui-idle {
   gap: 1.1vmin;
   padding: 0.95vmin 2.8vmin;
   border-radius: 999px;
-  background: rgba(8, 5, 18, 0.56);
-  border: 0.22vmin solid rgba(192, 132, 252, 0.26);
+  background: rgba(var(--tone-glass), 0.56);
+  border: 0.22vmin solid rgba(var(--tone-accent), 0.26);
   backdrop-filter: blur(12px);
 }
 
@@ -346,8 +374,8 @@ body.mode-idle .ui-idle {
   width: 1.1vmin;
   height: 1.1vmin;
   border-radius: 50%;
-  background: linear-gradient(135deg, #e9d5ff, #a855f7);
-  box-shadow: 0 0 1.6vmin rgba(192, 132, 252, 0.85);
+  background: linear-gradient(135deg, rgb(var(--tone-pale)), rgb(var(--tone-glow)));
+  box-shadow: 0 0 1.6vmin rgba(var(--tone-accent), 0.85);
   flex-shrink: 0;
 }
 
@@ -355,13 +383,13 @@ body.mode-idle .ui-idle {
   font-size: 2.5vmin;
   font-weight: 700;
   letter-spacing: 0.12em;
-  color: rgba(216, 180, 254, 0.76);
+  color: rgba(var(--tone-soft), 0.76);
   text-transform: uppercase;
 }
 
 .idle-sep-dot {
   font-size: 2.4vmin;
-  color: rgba(192, 132, 252, 0.48);
+  color: rgba(var(--tone-accent), 0.48);
   line-height: 1;
 }
 
@@ -369,7 +397,7 @@ body.mode-idle .ui-idle {
   font-size: 2.95vmin;
   font-weight: 600;
   letter-spacing: 0.08em;
-  color: #f5ecff;
+  color: rgb(var(--tone-snow));
   font-variant-numeric: tabular-nums;
 }
 
@@ -412,17 +440,17 @@ body.mode-idle .ui-idle {
   max-width: 59vmin;
   padding: 1.45vmin 3.1vmin;
   border-radius: 4.2vmin;
-  background: rgba(8, 5, 18, 0.72);
-  border: 0.24vmin solid rgba(192, 132, 252, 0.34);
+  background: rgba(var(--tone-glass), 0.72);
+  border: 0.24vmin solid rgba(var(--tone-accent), 0.34);
   box-shadow:
     0 1.2vmin 3.6vmin rgba(0, 0, 0, 0.55),
-    inset 0 0 2.2vmin rgba(139, 92, 246, 0.08);
+    inset 0 0 2.2vmin rgba(var(--tone-deep), 0.08);
   backdrop-filter: blur(14px);
 }
 
 /* Keep the settings preview stable over the moving road. */
 .settings-preview .idle-dock {
-  background: linear-gradient(160deg, #19112b, #0d091a);
+  background: linear-gradient(160deg, rgb(var(--tone-dock-top)), rgb(var(--tone-dock-bottom)));
   backdrop-filter: none;
 }
 .settings-preview .idle-dock-aux {
@@ -460,7 +488,7 @@ body.mode-idle .ui-idle {
   line-height: 0.96;
   color: var(--plum-ink);
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 0.35vmin 2vmin rgba(168, 85, 247, 0.36);
+  text-shadow: 0 0.35vmin 2vmin rgba(var(--tone-glow), 0.36);
   transition: color 0.5s ease, text-shadow 0.5s ease;
 }
 
@@ -479,7 +507,7 @@ body.mode-idle .ui-idle {
   font-size: 1.75vmin;
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: rgba(216, 180, 254, 0.62);
+  color: rgba(var(--tone-soft), 0.62);
   font-variant-numeric: tabular-nums;
 }
 
@@ -489,9 +517,9 @@ body.mode-idle .ui-idle {
   border-radius: 999px;
   background: linear-gradient(
     180deg,
-    rgba(192, 132, 252, 0) 0%,
-    rgba(192, 132, 252, 0.34) 50%,
-    rgba(192, 132, 252, 0) 100%
+    rgba(var(--tone-accent), 0) 0%,
+    rgba(var(--tone-accent), 0.34) 50%,
+    rgba(var(--tone-accent), 0) 100%
   );
 }
 
@@ -597,9 +625,9 @@ body.mode-gaming .ui-gaming {
   gap: 1.3vmin;
   padding: 1vmin 3.4vmin;
   border-radius: 999px;
-  background: rgba(168, 85, 247, 0.14);
-  border: 0.24vmin solid rgba(192, 132, 252, 0.42);
-  box-shadow: 0 0 2.6vmin rgba(139, 92, 246, 0.24);
+  background: rgba(var(--tone-glow), 0.14);
+  border: 0.24vmin solid rgba(var(--tone-accent), 0.42);
+  box-shadow: 0 0 2.6vmin rgba(var(--tone-deep), 0.24);
   backdrop-filter: blur(12px);
 }
 
@@ -607,8 +635,8 @@ body.mode-gaming .ui-gaming {
   width: 1.25vmin;
   height: 1.25vmin;
   border-radius: 50%;
-  background: #d8b4fe;
-  box-shadow: 0 0 1.8vmin #c084fc;
+  background: rgb(var(--tone-soft));
+  box-shadow: 0 0 1.8vmin rgb(var(--tone-accent));
   animation: gamingPulse 1.8s ease-in-out infinite;
 }
 
@@ -621,7 +649,7 @@ body.mode-gaming .ui-gaming {
   font-size: 2.75vmin;
   font-weight: 800;
   letter-spacing: 0.24em;
-  color: #f3e8ff;
+  color: rgb(var(--tone-ice));
 }
 
 .gaming-grid {
@@ -643,7 +671,7 @@ body.mode-gaming .ui-gaming {
   font-size: 3.3vmin;
   font-weight: 800;
   letter-spacing: 0.24em;
-  color: rgba(216, 180, 254, 0.85);
+  color: rgba(var(--tone-soft), 0.85);
   margin-bottom: 0.6vmin;
 }
 
@@ -659,7 +687,7 @@ body.mode-gaming .ui-gaming {
   letter-spacing: -0.04em;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 0.5vmin 3.4vmin rgba(168, 85, 247, 0.44);
+  text-shadow: 0 0.5vmin 3.4vmin rgba(var(--tone-glow), 0.44);
   transition: color 0.45s ease, text-shadow 0.45s ease;
 }
 
@@ -686,8 +714,8 @@ body.mode-gaming .ui-gaming {
   height: 100%;
   width: 0%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #8b5cf6, #d8b4fe);
-  box-shadow: 0 0 1.4vmin rgba(192, 132, 252, 0.7);
+  background: linear-gradient(90deg, rgb(var(--tone-deep)), rgb(var(--tone-soft)));
+  box-shadow: 0 0 1.4vmin rgba(var(--tone-accent), 0.7);
   transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), background 0.5s ease;
 }
 
@@ -696,7 +724,7 @@ body.mode-gaming .ui-gaming {
   font-size: 2.75vmin;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: rgba(233, 213, 255, 0.72);
+  color: rgba(var(--tone-pale), 0.72);
   font-variant-numeric: tabular-nums;
 }
 
@@ -706,9 +734,9 @@ body.mode-gaming .ui-gaming {
   border-radius: 999px;
   background: linear-gradient(
     180deg,
-    rgba(192, 132, 252, 0) 0%,
-    rgba(192, 132, 252, 0.4) 50%,
-    rgba(192, 132, 252, 0) 100%
+    rgba(var(--tone-accent), 0) 0%,
+    rgba(var(--tone-accent), 0.4) 50%,
+    rgba(var(--tone-accent), 0) 100%
   );
 }
 
@@ -720,7 +748,7 @@ body.mode-gaming .ui-gaming {
   padding: 1.7vmin 4.6vmin;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.07);
-  border: 0.25vmin solid rgba(192, 132, 252, 0.32);
+  border: 0.25vmin solid rgba(var(--tone-accent), 0.32);
   backdrop-filter: blur(14px);
 }
 
@@ -747,7 +775,7 @@ body.mode-gaming .ui-gaming {
 .gm-mini-sep {
   width: 0.24vmin;
   height: 3.6vmin;
-  background: rgba(216, 180, 254, 0.28);
+  background: rgba(var(--tone-soft), 0.28);
   border-radius: 999px;
 }
 
@@ -782,7 +810,7 @@ body.mode-afk .ui-afk {
   font-size: 3vmin;
   font-weight: 700;
   letter-spacing: 0.34em;
-  color: rgba(216, 180, 254, 0.68);
+  color: rgba(var(--tone-soft), 0.68);
   text-transform: uppercase;
 }
 
@@ -807,12 +835,12 @@ body.mode-afk .ui-afk {
   font-weight: 300;
   letter-spacing: -0.04em;
   color: #ffffff;
-  text-shadow: 0 0.6vmin 4.2vmin rgba(168, 85, 247, 0.35);
+  text-shadow: 0 0.6vmin 4.2vmin rgba(var(--tone-glow), 0.35);
 }
 
 .afk-mins {
   font-weight: 600;
-  color: #f3e8ff;
+  color: rgb(var(--tone-ice));
 }
 
 .afk-colon {
@@ -832,7 +860,7 @@ body.mode-afk .ui-afk {
   font-size: 3.6vmin;
   font-weight: 500;
   letter-spacing: 0.26em;
-  color: rgba(216, 180, 254, 0.78);
+  color: rgba(var(--tone-soft), 0.78);
   text-transform: uppercase;
 }
 
@@ -843,7 +871,7 @@ body.mode-afk .ui-afk {
   padding: 1.2vmin 3.4vmin;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.05);
-  border: 0.22vmin solid rgba(192, 132, 252, 0.22);
+  border: 0.22vmin solid rgba(var(--tone-accent), 0.22);
   backdrop-filter: blur(10px);
 }
 
@@ -855,7 +883,7 @@ body.mode-afk .ui-afk {
 .afk-weather-temp {
   font-size: 3.4vmin;
   font-weight: 600;
-  color: #f3e8ff;
+  color: rgb(var(--tone-ice));
   font-variant-numeric: tabular-nums;
 }
 
@@ -880,7 +908,7 @@ body.mode-spotify .ui-spotify {
   justify-content: center;
   padding: 1.4vmin 3vmin;
   border-radius: 999px;
-  background: rgba(15, 10, 26, 0.44);
+  background: rgba(var(--tone-card), 0.44);
   border: 0.22vmin solid var(--sp-accent-soft);
   backdrop-filter: blur(12px);
   transition: border-color 0.8s ease;
@@ -919,7 +947,7 @@ body.mode-spotify .ui-spotify {
   gap: 3.2vmin;
   padding: 2.8vmin 5.4vmin;
   border-radius: 5.5vmin;
-  background: rgba(16, 11, 28, 0.48);
+  background: rgba(var(--tone-panel), 0.48);
   border: 0.25vmin solid var(--sp-accent-soft);
   box-shadow: 0 1.6vmin 4.2vmin rgba(0, 0, 0, 0.38);
   backdrop-filter: blur(16px);
@@ -938,7 +966,7 @@ body.mode-spotify .ui-spotify {
   font-size: 2.75vmin;
   font-weight: 700;
   letter-spacing: 0.2em;
-  color: rgba(240, 234, 255, 0.82);
+  color: rgba(var(--tone-frost), 0.82);
   margin-bottom: 0.5vmin;
 }
 
@@ -954,7 +982,7 @@ body.mode-spotify .ui-spotify {
 }
 
 .sp-val-liquid {
-  color: #f3e8ff;
+  color: rgb(var(--tone-ice));
 }
 
 .sp-deg {
@@ -1030,7 +1058,7 @@ body.mode-spotify .ui-spotify {
   font-size: 3.5vmin;
   font-weight: 500;
   line-height: 1.22;
-  color: rgba(240, 232, 255, 0.9);
+  color: rgba(var(--tone-mist), 0.9);
   text-shadow: 0 0.3vmin 1.4vmin rgba(0, 0, 0, 0.72);
 }
 
@@ -1072,8 +1100,8 @@ body.musical.mode-spotify .ui-idle {opacity:1;transform:none}
 .musical .spotify-backdrop.ending .record,.musical .spotify-backdrop.ending .cover-video{filter:brightness(1.18)}
 .musical .record,.musical .cover-video{transition:filter 1.25s ease,opacity 1s ease}
 .journey-caption{position:absolute;top:20.5%;width:100%;text-align:center;z-index:6;
-  color:#fff;font-size:3.6vmin;font-weight:600;letter-spacing:.03em;text-shadow:0 .4vmin 1.2vmin #080413;pointer-events:none}
-.journey-caption small{display:block;color:#ecd9ff;font-size:2.5vmin;letter-spacing:.13em;margin-top:.5vmin}
+  color:#fff;font-size:3.6vmin;font-weight:600;letter-spacing:.03em;text-shadow:0 .4vmin 1.2vmin rgb(var(--tone-ink));pointer-events:none}
+.journey-caption small{display:block;color:rgb(var(--tone-caption));font-size:2.5vmin;letter-spacing:.13em;margin-top:.5vmin}
 .ui-afk{justify-content:flex-start;padding-top:10%}
 .afk-top{display:none}
 .afk-center{gap:1.2vmin;margin-top:3%}
