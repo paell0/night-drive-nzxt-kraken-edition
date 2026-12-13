@@ -55,7 +55,7 @@ If you customize the display in a separate web browser, choose **Copy CAM URL** 
 - The panel follows the system language or uses English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Russian or Simplified Chinese.
 - Select the landscapes to include. The selector under the preview jumps between them without advancing your actual journey. Seasonal events and random events have separate controls.
 - Choose a frame cap between 15 and 60 FPS. The display lowers the cap while gaming or parked. Fixed overlays drift slowly by up to two pixels.
-- The city and birthday fields are optional. Only the month and day of a birthday are used. With no city, the sky uses a generic northern latitude.
+- The city and birthday fields are optional. Only the month and day of a birthday are used. Editing settings updates the web panel URL. Reopen it to restore your choices. Use **Copy CAM URL** for the display.
 
 ## Privacy and credits
 
@@ -63,7 +63,7 @@ The Windows service binds to loopback on port 8766. Local programs may access it
 
 - The Windows helper reads Spotify metadata, lock state and idle time locally. The optional spectrum helper analyses **system playback** in memory and sends twelve levels to the local display. It does not record a file or use the microphone.
 - Animated covers are off by default. Enabling them sends artist, album and track searches to Apple and may load media from its CDN. Availability varies.
-- Searching for a city sends the search text to [Open-Meteo](https://open-meteo.com/) using GeoNames data. Once selected, the screen requests weather for the rounded coordinates. No IP geolocation is used.
+- Searching for a city sends the search text to [Open-Meteo](https://open-meteo.com/) using GeoNames data. Once selected, the screen requests weather for the rounded coordinates. On the web display, if no city is selected, [GeoJS](https://www.geojs.io/docs/v1/endpoints/geo/) estimates the city from your public IP by default. You can turn this off under Local weather. The estimate stays in memory for up to six hours. Neither the panel nor the demo makes this request.
 - Selected bright star positions come from Hipparcos via [D3-Celestial](https://github.com/ofrohn/d3-celestial). The sky combines these stars with decorative points.
 - The [NZXT CAM integration](https://developer.nzxt.com/docs/development/) is a community project. NZXT, Spotify, Apple and the vehicle brands are independent of this project. Third-party marks, album art and external data remain subject to their respective terms.
 

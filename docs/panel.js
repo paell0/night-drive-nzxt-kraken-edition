@@ -1,7 +1,15 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const {vehicles,roads,languages,normalize,language,read,write,encode}=NightDrive;
-let draft=normalize(desktop?desktop.prefs:read('prefs',null));
+const urlProfile=new URLSearchParams(location.search).get('config')||location.hash.slice(1);
+let draft=desktop?normalize(desktop.prefs):urlProfile?NightDrive.decode(urlProfile):normalize(read('prefs',null));
+function syncAddress(){
+  if(desktop)return;
+  const url=new URL(location.href);
+  url.searchParams.delete('config');
+  url.hash=encode(draft)===encode(NightDrive.defaults)?'':encode(draft);
+  if(url.href!==location.href)history.replaceState(null,'',url);
+}
 const km=desktop?desktop.km:Infinity;
 let text,locale,delay,version=0;
 const form=document.querySelector('form');
@@ -67,6 +75,8 @@ function refresh(){
   $('month').disabled=!draft.calendar;
   $('day').disabled=!draft.calendar||!$('month').value;
   $('apple').disabled=$('audio').disabled=draft.music==='off';
+  $('locationOptions').hidden=!!desktop||!!draft.city;
+  $('autoCity').checked=draft.autoCity;
   $('place').hidden=!draft.city;
   $('place').firstElementChild.textContent=draft.city?.name||'';
   options('scene',draft.roads.map(k=>[k,text[k]]),draft.roads.includes($('scene').value)?$('scene').value:draft.roads[0]);
@@ -91,6 +101,8 @@ function change(e){
   for(const k of selects)draft[k]=$(k).value;
   draft.fps=+draft.fps;draft.hue=+$('hue').value;
   draft.birthday=$('month').value&&$('day').value?['month','day'].map(k=>$(k).value.padStart(2,'0')).join('-'):'';
+  draft.autoCity=$('autoCity').checked;
+  syncAddress();
   if(id==='lang')render();else refresh();
 }
 form.onchange=change;
@@ -112,20 +124,20 @@ $('find').onclick=async()=>{
       button.textContent=[place.name,place.admin1,place.country].filter(Boolean).join(', ');
       button.onclick=()=>{
         draft.city=normalize({city:{name:button.textContent,lat:place.latitude,lon:place.longitude}}).city;
-        $('results').replaceChildren();$('query').value='';refresh();
+        $('results').replaceChildren();$('query').value='';syncAddress();refresh();
       };
       $('results').append(button);
     }
   }catch{if(seq===version)$('results').textContent=text.error}
 };
-$('place').lastElementChild.onclick=()=>{draft.city=null;refresh()};
-$('reset').onclick=()=>{version++;draft=normalize();$('query').value='';render()};
+$('place').lastElementChild.onclick=()=>{draft.city=null;syncAddress();refresh()};
+$('reset').onclick=()=>{version++;draft=normalize();syncAddress();$('query').value='';render()};
 async function save(){
   draft=normalize(draft);
   if(desktop){
     const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(draft)});
     if(!r.ok)throw Error();
-  }else if(!write('prefs',draft))throw Error();
+  }else{syncAddress();if(!write('prefs',draft))throw Error()}
   $('status').textContent=text.saved;
 }
 form.onsubmit=async e=>{e.preventDefault();try{await save()}catch{$('status').textContent=text.error}};

@@ -20,6 +20,11 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
       if(web)await context.route('**/platform.js',r=>r.fulfill({path:path.resolve('docs/platform.js')}));
       await context.route('https://geocoding-api.open-meteo.com/**',r=>r.fulfill({json:{results:[{name:'London',country:'UK',latitude:51.51,longitude:-.12}]}}));
       await context.route('https://api.open-meteo.com/**',r=>r.fulfill({json:{current:{temperature_2m:14,weather_code:63,is_day:0,wind_speed_10m:5}}}));
+      let lookups=0;
+      await context.route('https://get.geojs.io/**',r=>{
+        lookups++;
+        return r.fulfill({json:{city:'Paris',latitude:'48.8566',longitude:'2.3522'}});
+      });
       const page=await context.newPage();
       await page.goto(base+'/');
       const frame=page.frameLocator('iframe');
@@ -29,6 +34,7 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
       if(process.env.SHOTS)await page.screenshot({path:'../'+(web?'web':'desktop')+'-panel.png',fullPage:true});
       if(web){
         assert.equal(await page.evaluate(()=>target(false)),base+'/');
+        assert.equal(lookups,0);
         const lcd=await context.newPage();
         const calls=[];
         lcd.on('request',req=>calls.push(req.url()));
@@ -38,11 +44,18 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
         await lcd.evaluate(()=>window.nzxt.v1.onMonitoringDataUpdate({cpus:[{temperature:42}],gpus:[{name:'GPU',temperature:50}],kraken:{liquidTemperature:29}}));
         await lcd.waitForFunction(()=>document.querySelector('#idle-cpu')?.textContent==='42');
         assert.deepEqual(await lcd.evaluate(()=>['cpu','gpu','pill-val'].map(id=>document.getElementById('idle-'+id).textContent)),['42','50','29°']);
+        await lcd.waitForFunction(()=>document.querySelector('#idle-weather-temp').textContent==='14°');
+        assert.equal(lookups,1);
+        assert(calls.some(url=>url.includes('latitude=48.86&longitude=2.35')));
+        calls.length=0;
+        await page.uncheck('#autoCity');
         await page.selectOption('#lang','de');
         await page.click('#save');
         await lcd.waitForFunction(()=>document.documentElement.lang==='de'&&document.querySelector('#ambient-canvas'));
         assert(!calls.some(url=>url.includes('/api/')||url.startsWith('https://')));
+        assert.equal(lookups,1);
         await lcd.close();
+        await page.check('#autoCity');
       }
       const screen=await context.newPage();
       await screen.goto(base+'/display.html');
@@ -59,7 +72,17 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
       await page.click('#save');
       await page.locator('#status').getByText('已保存').waitFor();
       if(web){
-        const url=await page.evaluate(()=>target(false));await screen.goto(url);
+        const url=await page.evaluate(()=>target(false));
+        const count=lookups;
+        await page.evaluate(()=>localStorage.removeItem('night-drive:prefs'));
+        await page.reload();
+        await page.locator('#place').getByText('London, UK').waitFor();
+        assert.equal(await page.inputValue('#month'),'2');
+        assert.equal(await page.inputValue('#day'),'29');
+        await screen.goto(url);
+        await screen.waitForFunction(()=>document.querySelector('#idle-weather-temp').textContent==='14°');
+        assert.deepEqual(await screen.evaluate(()=>[profile.city.name,profile.birthday]),['London, UK','02-29']);
+        assert.equal(lookups,count);
       }
       await screen.waitForFunction(()=>document.documentElement.lang==='zh'&&window.nzxt?.v1);
       await screen.waitForFunction(()=>document.querySelector('#idle-weather-temp').textContent==='14°');

@@ -446,7 +446,7 @@
     }
   }
   pollWeather();
-  if(profile.city)setInterval(pollWeather,1200000);
+  if(!preview&&(profile.city||autoWeather))setInterval(pollWeather,1200000);
 
   // =========================================================
   // 3. ADAPTIVE ACCENT COLOR FROM ALBUM COVER
@@ -1616,8 +1616,8 @@
     const ms=skyClock(),minute=Math.floor(ms/60000);
     if(minute!==skyMinute){
       skyMinute=minute;visibleStars=[];
-      const rad=Math.PI/180,lat=(profile.city?.lat??45)*rad;
-      const sidereal=(280.46061837+360.98564736629*(ms/86400000-10957.5)+(profile.city?.lon??0))%360;
+      const rad=Math.PI/180,lat=(profile.city?.lat??estimate?.lat??45)*rad;
+      const sidereal=(280.46061837+360.98564736629*(ms/86400000-10957.5)+(profile.city?.lon??estimate?.lon??0))%360;
       for(const [ra,dec,mag] of catalogue){
         const h=(sidereal-ra)*rad,d=dec*rad;
         const up=Math.sin(lat)*Math.sin(d)+Math.cos(lat)*Math.cos(d)*Math.cos(h);

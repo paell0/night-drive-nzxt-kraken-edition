@@ -7,7 +7,7 @@ const NightDrive = (() => {
     ['rx7','RX-7',10000,'rx7.svg'],['nova','Nova GT',25000,'nova.svg'],['pearl','Pearl',50000,'pearl.svg']
   ].map(([id,name,km,file])=>({id,name,km,src:'assets/'+file}));
   const roads=['palms','city','coast','peaks','tunnel'];
-  const defaults={lang:'auto',hue:0,city:null,birthday:'',car:'countach',events:'calm',roads,
+  const defaults={lang:'auto',hue:0,city:null,autoCity:true,birthday:'',car:'countach',events:'calm',roads,
     cpu:true,gpu:true,liquid:true,cycle:true,fps:30,calendar:true,music:'road',audio:false,apple:false};
   function normalize(input){
     const c=input && typeof input==='object' ? input : {};
