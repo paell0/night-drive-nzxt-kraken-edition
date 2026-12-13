@@ -36,6 +36,12 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
       if(process.env.SHOTS)await page.screenshot({path:'../'+(web?'web':'desktop')+'-panel.png',fullPage:true});
       if(web){
         assert.equal(await page.evaluate(()=>target(false)),base+'/');
+        const dock=frame.locator('.idle-dock');
+        const size=await dock.boundingBox();
+        await frame.locator('#idle-pill-label').getByText('RAM',{exact:true}).waitFor({timeout:7500});
+        await frame.locator('#idle-pill-label').getByText('PUMP',{exact:true}).waitFor({timeout:7500});
+        assert.deepEqual(await dock.boundingBox(),size);
+        assert.equal(await frame.locator('#idle-cpu').innerText(),'47');
         assert.equal(lookups,0);
         const lcd=await context.newPage();
         const calls=[];

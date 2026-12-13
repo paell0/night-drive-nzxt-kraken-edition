@@ -420,6 +420,16 @@ body.mode-idle .ui-idle {
   backdrop-filter: blur(14px);
 }
 
+/* Keep the settings preview stable over the moving road. */
+.settings-preview .idle-dock {
+  background: linear-gradient(160deg, #19112b, #0d091a);
+  backdrop-filter: none;
+}
+.settings-preview .idle-dock-aux {
+  width: 15vmin;
+  flex: none;
+}
+
 .idle-dock-metric {
   display: flex;
   flex-direction: column;

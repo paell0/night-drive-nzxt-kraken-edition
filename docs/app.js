@@ -213,6 +213,11 @@
 
     const nextIdx = (keys.indexOf(activePillKey) + 1) % keys.length;
     const nextKey = keys[nextIdx];
+    if(settingsPreview){
+      activePillKey=nextKey;
+      renderIdlePill();
+      return;
+    }
     els.idlePillContent.classList.add('is-swapping');
     setTimeout(() => {
       activePillKey = nextKey;
@@ -327,7 +332,7 @@
 
   let sensorTime=0;
   setInterval(()=>{
-    if(sensorTime && Date.now()-sensorTime>10000){
+    if(!settingsPreview && sensorTime && Date.now()-sensorTime>10000){
       handleMonitoringData({});
       sensorTime=0;
       gamingHighSince=gamingLowSince=0;
@@ -2218,13 +2223,12 @@ function localMoments(d,day){
     fetch('/api/journey',{method:'POST',keepalive:true,headers:{'X-Kraken-Screen':'1','Content-Type':'application/json'},body:JSON.stringify(trip)}).catch(()=>{});
   }
   restore();
-  if(preview&&!demo){
+  if(settingsPreview){
     simulationLocked=true;
     boot=15;
     const seg=segments.find(v=>v.key===params.get('scene'))||segments[0];
     driveTime=seg.offset+seg.duration*.48;
-    const sample=()=>handleMonitoringData({cpus:[{temperature:47,load:.18}],gpus:[{name:'GPU',temperature:41,load:.29}],kraken:{liquidTemperature:31,pumpSpeed:2170},ram:{inUse:11,totalSize:32}});
-    sample();setInterval(sample,3000);
+    handleMonitoringData({cpus:[{temperature:47,load:.18}],gpus:[{name:'GPU',temperature:41,load:.29}],kraken:{liquidTemperature:31,pumpSpeed:2170},ram:{inUse:11,totalSize:32}});
   }
   setInterval(checkpoint,10000);
   window.addEventListener('pagehide',checkpoint);
@@ -3410,7 +3414,7 @@ function crystal(t){
     if(ts+.6<frameDue){requestAnimationFrame(tick);return}
     const interval=1000/fps;
     frameDue=(ts-frameDue>interval?ts:frameDue)+interval;
-    if(ts-lastShift>1000){
+    if(!settingsPreview&&ts-lastShift>1000){
       lastShift=ts;
       shiftX=2*Math.sin(ts/91000);shiftY=2*Math.sin(ts/133000);
       scope.style.setProperty('--drift',shiftX/6.4+'% '+shiftY/6.4+'%');
