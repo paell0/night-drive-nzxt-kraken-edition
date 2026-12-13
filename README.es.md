@@ -4,6 +4,10 @@
 
 Una autopista animada para la pantalla circular de la Kraken Elite de 640 × 640. Cada minuto de conducción suma un kilómetro. Puedes recorrer la ciudad, la costa, la sierra y el túnel mientras ves las temperaturas de CPU, GPU y líquido.
 
+¿Te gusta Night Drive? Ayúdame a preparar la próxima actualización. 💜
+
+[![Invítame a un café](https://img.shields.io/badge/☕%20Inv%C3%ADtame%20a%20un%20caf%C3%A9-36254E?style=for-the-badge)](https://buymeacoffee.com/paell0)
+
 ## Compatibilidad
 
 - **Kraken Elite** (pantalla circular de 640 × 640). Hemos probado Night Drive en este modelo.

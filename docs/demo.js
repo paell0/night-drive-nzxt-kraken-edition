@@ -18,6 +18,7 @@ let road=0,seq=0,autoRun=!matchMedia('(prefers-reduced-motion: reduce)').matches
 const events=['','sign','station','nitro','traffic_overtake','traffic_oncoming','lane','aurora','meteor','plane','sat','comet','ufo','fireflies','wish','flare','km','total','flock','mist','arrival','exit'];
 function option(id){return $(id).selectedIndex}
 function demoDate(){const d=new Date(2026,6,Number($('day').value));d.setHours(0,Number($('hours').value),0,Date.now()%60000);return d}
+$('coffee').textContent=tx('Invítame a un café|Buy me a coffee');
 $('settings').textContent=tx('Configurar mi Kraken →|Configure my Kraken →');
 $('language').href=en?'?lang=es':'?lang=en';
 $('language').textContent=en?'Español':'English';

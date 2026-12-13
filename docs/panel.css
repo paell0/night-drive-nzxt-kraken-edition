@@ -40,6 +40,8 @@ input[type=checkbox]{width:15px;height:15px;min-height:0;accent-color:#c49bff;ma
 #results button{display:block;width:100%;text-align:left;margin-top:6px}
 #place{margin:8px 0}
 #url{margin-top:10px}
+.coffee{display:inline-flex;align-items:center;gap:6px;border:1px solid #685086;border-radius:20px;padding:5px 12px;color:#e5cdff;background:#281b37;font:600 13px/1.4 system-ui;text-decoration:none}.coffee::before{content:"☕"}.coffee:hover,.coffee:focus-visible{background:#452e60;color:white}
+footer .coffee{margin-left:auto}
 footer{padding:6px 0 16px}
 [hidden]{display:none!important}
 @media(max-width:800px){main{grid-template-columns:1fr;max-width:540px;padding:20px 0;width:91%}aside{position:static}.dial{width:min(80%,42vh)}.pair{gap:8px}footer{padding-bottom:20px}.birthday>span{width:100%}}

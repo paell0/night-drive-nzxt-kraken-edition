@@ -2,7 +2,8 @@
 *{box-sizing:border-box;margin:0;padding:0}
 .scope{overflow:hidden}
 iframe{width:100%;height:100%;border:0;display:block}
-nav{display:flex;gap:16px;margin-top:12px}
+.coffee{display:inline-flex;align-items:center;gap:6px;border:1px solid #685086;border-radius:20px;padding:5px 12px;color:#e5cdff;background:#281b37;font:600 13px/1.4 system-ui;text-decoration:none}.coffee::before{content:"☕"}.coffee:hover,.coffee:focus-visible{background:#452e60;color:white}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:12px}
 a{color:#d8baff;font-size:14px;text-underline-offset:4px}
 a:hover{color:white}
 :root{color-scheme:dark;--edge:#373143;--lav:#d2b7ff}
@@ -42,7 +43,7 @@ select{width:100%;min-width:0}
 <div class="scope mode-idle"><iframe id="screen" title="Night Drive"></iframe></div>
 <div class="transport row"><button id="back" aria-label="Anterior">←</button><button id="auto"></button><button id="forward" aria-label="Siguiente">→</button></div>
 <div id="sceneName"><span class="count" id="counter"></span><span id="current"></span></div><div class="progress"><div id="fill"></div></div>
-</div><div class="deck"><header class="intro"><div class="eyebrow">NZXT Kraken Elite &nbsp; / &nbsp; LCD 640 × 640</div><h1>Night Drive</h1><p id="lead"></p><nav><a href="./" id="settings"></a><a id="language"></a><a href="https://github.com/paell0/night-drive-nzxt-kraken-edition">GitHub ↗</a></nav></header>
+</div><div class="deck"><header class="intro"><div class="eyebrow">NZXT Kraken Elite &nbsp; / &nbsp; LCD 640 × 640</div><h1>Night Drive</h1><p id="lead"></p><nav><a href="./" id="settings"></a><a id="language"></a><a href="https://github.com/paell0/night-drive-nzxt-kraken-edition">GitHub ↗</a><a class="coffee" href="https://buymeacoffee.com/paell0" target="_blank" rel="noopener noreferrer" id="coffee">Buy me a coffee</a></nav></header>
 <div><div class="legend" id="routeTitle"></div><div class="scenes" id="roads"></div>
 <label class="legend" for="hours"><span id="timeTitle"></span><output id="now"></output></label><input id="hours" type="range" min="0" max="1439" value="1330"><label class="legend" for="day"><span id="moon"></span><output id="dayLabel"></output></label><input id="day" type="range" min="1" max="31" value="18">
 <div class="pair" id="options"></div></div>

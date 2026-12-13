@@ -27,6 +27,8 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
       });
       const page=await context.newPage();
       await page.goto(base+'/');
+      const support='https://buymeacoffee.com/paell0';
+      assert.equal(await page.locator('a.coffee').getAttribute('href'),support);
       const frame=page.frameLocator('iframe');
       await frame.locator('#idle-cpu').getByText('47').waitFor();
       await page.waitForTimeout(800);
@@ -40,7 +42,7 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
         lcd.on('request',req=>calls.push(req.url()));
         await lcd.goto(base+'/?kraken=1');
         await lcd.waitForFunction(()=>window.nzxt?.v1?.onMonitoringDataUpdate&&document.querySelector('#idle-cpu'));
-        assert.equal(await lcd.locator('form').count(),0);
+        assert.equal(await lcd.locator('form, a.coffee').count(),0);
         await lcd.evaluate(()=>window.nzxt.v1.onMonitoringDataUpdate({cpus:[{temperature:42}],gpus:[{name:'GPU',temperature:50}],kraken:{liquidTemperature:29}}));
         await lcd.waitForFunction(()=>document.querySelector('#idle-cpu')?.textContent==='42');
         assert.deepEqual(await lcd.evaluate(()=>['cpu','gpu','pill-val'].map(id=>document.getElementById('idle-'+id).textContent)),['42','50','29°']);
@@ -111,6 +113,8 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
           if(process.env.SHOTS)await tour.screenshot({path:'../tour-'+lang+'.png'});
           assert.equal(await tour.locator('html').getAttribute('lang'),lang);
           assert.equal(await lcd.locator('html').getAttribute('lang'),lang);
+          assert.equal(await tour.locator('a.coffee').getAttribute('href'),support);
+          assert.equal(await tour.locator('a.coffee').innerText(),lang==='es'?'Invítame a un café':'Buy me a coffee');
           await tour.click('#auto');
           for(const id of ['#roads button','#forward','select option']){
             const n=id==='#forward'?14:await tour.locator(id).count();
@@ -130,8 +134,9 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
             await tour.goto(base+'/demo.html?lang=es&holiday=halloween');
             await tour.waitForFunction(()=>document.querySelector('#holiday')?.selectedIndex===3);
             const sky=()=>tour.evaluate(()=>document.querySelector('iframe').contentDocument.querySelector('#ambient-canvas').getContext('2d').getImageData(471,286,1,1).data[0]);
-            await tour.waitForTimeout(600);
-            assert(await sky()>100);
+            // A passing palm can cover the sampled pixel for several frames.
+            await tour.waitForFunction(()=>document.querySelector('iframe').contentDocument
+              .querySelector('#ambient-canvas').getContext('2d').getImageData(471,286,1,1).data[0]>100);
             await tour.goto(base+'/demo.html?lang=es&holiday=october');
             await tour.waitForFunction(()=>document.querySelector('#holiday')?.selectedIndex===7);
             await tour.waitForTimeout(600);

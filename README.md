@@ -4,6 +4,10 @@
 
 Turn a circular NZXT Kraken Elite display into a synthwave road trip. A minute of driving equals a kilometre. Watch the skyline rise, cross a suspension bridge, or catch the lighthouse on a rainy coast. The display keeps CPU, GPU and coolant temperatures in view.
 
+Enjoying Night Drive? Help fuel the next update! 💜
+
+[![Buy me a coffee](https://img.shields.io/badge/☕%20Buy%20me%20a%20coffee-36254E?style=for-the-badge)](https://buymeacoffee.com/paell0)
+
 ## Compatibility
 
 - **Kraken Elite** (640 × 640 circular display). We tested Night Drive on this model.

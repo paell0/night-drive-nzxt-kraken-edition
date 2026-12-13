@@ -55,6 +55,7 @@ const strings = {
     "year": "Happy New Year!",
     "anniv": "Kraken anniversary",
     "distance": "Total distance",
+    "coffee": "Buy me a coffee",
     "quick": "No download needed. Open in CAM or paste the URL into Web Integration."
   },
   "es": {
@@ -113,6 +114,7 @@ const strings = {
     "year": "¡Feliz año!",
     "anniv": "Aniversario del Kraken",
     "distance": "Distancia total",
+    "coffee": "Invítame a un café",
     "quick": "Sin descargas. Abre en CAM o pega la URL en Integración web."
   },
   "fr": {
@@ -171,6 +173,7 @@ const strings = {
     "year": "Bonne année !",
     "anniv": "Anniversaire Kraken",
     "distance": "Distance totale",
+    "coffee": "Offrez-moi un café",
     "quick": "Sans téléchargement. Ouvrez dans CAM ou collez l’URL dans Intégration web."
   },
   "de": {
@@ -229,6 +232,7 @@ const strings = {
     "year": "Frohes neues Jahr!",
     "anniv": "Kraken-Jubiläum",
     "distance": "Gesamtstrecke",
+    "coffee": "Spendier mir einen Kaffee",
     "quick": "Kein Download nötig. In CAM öffnen oder die URL in Web-Integration einfügen."
   },
   "it": {
@@ -287,6 +291,7 @@ const strings = {
     "year": "Buon anno!",
     "anniv": "Anniversario Kraken",
     "distance": "Distanza totale",
+    "coffee": "Offrimi un caffè",
     "quick": "Nessun download. Apri in CAM o incolla l’URL in Integrazione web."
   },
   "pt": {
@@ -345,6 +350,7 @@ const strings = {
     "year": "Feliz ano novo!",
     "anniv": "Aniversário Kraken",
     "distance": "Distância total",
+    "coffee": "Paga-me um café",
     "quick": "Sem transferências. Abra no CAM ou cole o URL em Integração Web."
   },
   "nl": {
@@ -403,6 +409,7 @@ const strings = {
     "year": "Gelukkig nieuwjaar!",
     "anniv": "Kraken-jubileum",
     "distance": "Totale afstand",
+    "coffee": "Trakteer me op koffie",
     "quick": "Geen download nodig. Open in CAM of plak de URL in Webintegratie."
   },
   "pl": {
@@ -461,6 +468,7 @@ const strings = {
     "year": "Szczęśliwego roku!",
     "anniv": "Rocznica Kraken",
     "distance": "Całkowity dystans",
+    "coffee": "Postaw mi kawę",
     "quick": "Bez pobierania. Otwórz w CAM lub wklej adres w sekcji Integracja internetowa."
   },
   "ru": {
@@ -519,6 +527,7 @@ const strings = {
     "year": "С Новым годом!",
     "anniv": "Годовщина Kraken",
     "distance": "Общий пробег",
+    "coffee": "Угостить меня кофе",
     "quick": "Без установки. Откройте в CAM или вставьте ссылку в разделе веб-интеграции."
   },
   "zh": {
@@ -577,6 +586,7 @@ const strings = {
     "year": "新年快乐！",
     "anniv": "Kraken 周年",
     "distance": "总里程",
+    "coffee": "请我喝杯咖啡",
     "quick": "无需下载。直接在 CAM 中打开，或将网址粘贴到网页集成中。"
   }
 };
