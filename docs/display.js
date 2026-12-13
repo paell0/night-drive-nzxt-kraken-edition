@@ -70,15 +70,13 @@ async function estimateCity(){
   return estimate;
 }
 async function weatherReport(){
-  if(preview)return null;
+  if(demo)return null;
   const place=profile.city||(autoWeather?await estimateCity():null);
   if(!place)return null;
   const {lat,lon}=place;
-  const url=new URL('https://api.open-meteo.com/v1/forecast');
-  url.search=new URLSearchParams({latitude:lat,longitude:lon,current:'temperature_2m,weather_code,is_day,wind_speed_10m'});
-  const response=await fetch(url,{referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)});
-  if(!response.ok)throw Error('Weather unavailable');
-  const w=(await response.json()).current;
+  const w=settingsPreview && typeof parent.previewWeather==='function'
+    ? await parent.previewWeather(lat,lon)
+    : await NightDrive.currentWeather(lat,lon);
   return {available:true,temp:Math.round(w.temperature_2m),code:w.weather_code,isDay:!!w.is_day,wind:w.wind_speed_10m};
 }
 if(linked)window.addEventListener('storage',event=>{

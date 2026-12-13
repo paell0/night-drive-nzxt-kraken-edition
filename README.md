@@ -36,7 +36,7 @@ Open settings in CAM to choose a language, color, city and car. **Save settings*
 | Optional audio-reactive lighting and animated artwork | Yes | — |
 | Lock screen, idle detection and shutdown animation | Yes | — |
 
-The demo and the settings preview use sample readings. The actual display waits for NZXT CAM telemetry and shows dashes when data is missing.
+The settings preview simulates hardware readings and shows current Open-Meteo conditions when you select a city. The interactive demo simulates both weather and sensors. The actual display waits for NZXT CAM telemetry and shows dashes when data is missing.
 
 ## Windows quick start
 

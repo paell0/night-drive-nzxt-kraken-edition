@@ -435,7 +435,7 @@
     }
   }
   pollWeather();
-  if(!preview&&(profile.city||autoWeather))setInterval(pollWeather,1200000);
+  if(!demo&&(profile.city||autoWeather))setInterval(pollWeather,1200000);
 
   // =========================================================
   // 3. ADAPTIVE ACCENT COLOR FROM ALBUM COVER

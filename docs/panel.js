@@ -10,6 +10,16 @@ function syncAddress(){
   url.hash=encode(draft)===encode(NightDrive.defaults)?'':encode(draft);
   if(url.href!==location.href)history.replaceState(null,'',url);
 }
+// Reuse a city's report across preview reloads when editing colors or scenery.
+let forecast;
+function previewWeather(lat,lon){
+  if(!forecast||forecast.lat!==lat||forecast.lon!==lon||Date.now()>=forecast.expires){
+    const request=NightDrive.currentWeather(lat,lon);
+    forecast={lat,lon,request,expires:Date.now()+10*60*1000};
+    request.catch(()=>{if(forecast?.request===request)forecast=null});
+  }
+  return forecast.request;
+}
 const km=desktop?desktop.km:Infinity;
 let text,locale,delay,version=0;
 const form=document.querySelector('form');
@@ -78,6 +88,7 @@ function refresh(){
   $('apple').disabled=$('audio').disabled=draft.music==='off';
   $('locationOptions').hidden=!!desktop||!!draft.city;
   $('autoCity').checked=draft.autoCity;
+  if(!draft.city)forecast=null;
   $('place').hidden=!draft.city;
   $('place').firstElementChild.textContent=draft.city?.name||'';
   options('scene',draft.roads.map(k=>[k,text[k]]),draft.roads.includes($('scene').value)?$('scene').value:draft.roads[0]);

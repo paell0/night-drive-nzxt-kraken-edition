@@ -2,7 +2,7 @@ const strings = {
   "en": {
     "language": "Language",
     "auto": "System",
-    "preview": "Preview · sample data",
+    "preview": "Preview · simulated sensors",
     "look": "Appearance",
     "hue": "Color tone",
     "fps": "Frame limit",
@@ -61,7 +61,7 @@ const strings = {
   "es": {
     "language": "Idioma",
     "auto": "Sistema",
-    "preview": "Vista previa · datos simulados",
+    "preview": "Vista previa · sensores simulados",
     "look": "Aspecto",
     "hue": "Tono de color",
     "fps": "Límite de FPS",
@@ -120,7 +120,7 @@ const strings = {
   "fr": {
     "language": "Langue",
     "auto": "Système",
-    "preview": "Aperçu · données fictives",
+    "preview": "Aperçu · capteurs simulés",
     "look": "Apparence",
     "hue": "Teinte",
     "fps": "Limite d’images/s",
@@ -179,7 +179,7 @@ const strings = {
   "de": {
     "language": "Sprache",
     "auto": "System",
-    "preview": "Vorschau · Beispieldaten",
+    "preview": "Vorschau · simulierte Sensoren",
     "look": "Darstellung",
     "hue": "Farbton",
     "fps": "FPS-Limit",
@@ -238,7 +238,7 @@ const strings = {
   "it": {
     "language": "Lingua",
     "auto": "Sistema",
-    "preview": "Anteprima · dati simulati",
+    "preview": "Anteprima · sensori simulati",
     "look": "Aspetto",
     "hue": "Tonalità",
     "fps": "Limite FPS",
@@ -297,7 +297,7 @@ const strings = {
   "pt": {
     "language": "Idioma",
     "auto": "Sistema",
-    "preview": "Prévia · dados simulados",
+    "preview": "Prévia · sensores simulados",
     "look": "Aspeto",
     "hue": "Tonalidade",
     "fps": "Limite de FPS",
@@ -356,7 +356,7 @@ const strings = {
   "nl": {
     "language": "Taal",
     "auto": "Systeem",
-    "preview": "Voorbeeld · testgegevens",
+    "preview": "Voorbeeld · gesimuleerde sensoren",
     "look": "Weergave",
     "hue": "Kleurtint",
     "fps": "FPS-limiet",
@@ -415,7 +415,7 @@ const strings = {
   "pl": {
     "language": "Język",
     "auto": "Systemowy",
-    "preview": "Podgląd · dane testowe",
+    "preview": "Podgląd · symulowane czujniki",
     "look": "Wygląd",
     "hue": "Odcień",
     "fps": "Limit FPS",
@@ -474,7 +474,7 @@ const strings = {
   "ru": {
     "language": "Язык",
     "auto": "Системный",
-    "preview": "Просмотр · тестовые данные",
+    "preview": "Просмотр · имитация датчиков",
     "look": "Внешний вид",
     "hue": "Оттенок",
     "fps": "Лимит FPS",
@@ -533,7 +533,7 @@ const strings = {
   "zh": {
     "language": "语言",
     "auto": "跟随系统",
-    "preview": "预览 · 模拟数据",
+    "preview": "预览 · 模拟传感器",
     "look": "外观",
     "hue": "色调",
     "fps": "帧率上限",

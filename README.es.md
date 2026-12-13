@@ -31,7 +31,7 @@ Abre la configuración desde CAM para elegir idioma, color, ciudad y coche. **Gu
 4. Pulsa **Abrir en CAM**. Si no se abre, utiliza **Copiar URL para CAM** y pega `http://127.0.0.1:8766/display.html` en la integración web de CAM.
 5. Reproduce una canción con Spotify para Windows. Puedes elegir entre la autopista musical y la vista de carátula. La información disponible depende de la sesión multimedia de Windows.
 
-La vista previa utiliza datos simulados. La pantalla real muestra guiones si CAM deja de enviar lecturas. El garaje desbloquea siete coches por kilometraje.
+La vista previa simula los sensores y muestra el tiempo de Open-Meteo al elegir una ciudad. La demo interactiva simula tanto el tiempo como los sensores. La pantalla real muestra guiones si CAM deja de enviar lecturas. El garaje desbloquea siete coches por kilometraje.
 
 Puedes abrir **Start.cmd** en cada sesión o ejecutar `Start.cmd -AtLogin` una vez desde la terminal para arrancar junto con Windows. Para quitar el inicio automático, ejecuta `Start.cmd -RemoveLogin`. **Stop.cmd** detiene el servicio local. Para actualizar, conserva los archivos `settings.json`, `journey.json` y `first-use.txt`.
 
