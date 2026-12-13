@@ -38,6 +38,8 @@ input[type=checkbox]{width:15px;height:15px;min-height:0;accent-color:#c49bff;ma
 #season{margin:16px 0 10px}
 #season label,#extras label{border:0;background:transparent;padding-left:0}
 .birthday select,#query{flex:1}
+#locationOptions{margin-bottom:14px}
+#place+small{display:block;margin-top:10px}
 #results button{display:block;width:100%;text-align:left;margin-top:6px}
 #place{margin:8px 0}
 #url{margin-top:10px}
