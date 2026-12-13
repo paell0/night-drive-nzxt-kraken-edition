@@ -11,7 +11,6 @@
     idleWeatherTemp: document.getElementById('idle-weather-temp'),
     idleCpu: document.getElementById('idle-cpu'),
     idleGpu: document.getElementById('idle-gpu'),
-    idleLiquid: document.getElementById('idle-liquid'),
     idleCpuLoad: document.getElementById('idle-cpu-load'),
     idleGpuLoad: document.getElementById('idle-gpu-load'),
     idleCpuBox: document.getElementById('idle-cpu-box'),
@@ -21,8 +20,6 @@
     idlePillIcon: document.getElementById('idle-pill-icon'),
     idlePillLabel: document.getElementById('idle-pill-label'),
     idlePillVal: document.getElementById('idle-pill-val'),
-    arcCpuFill: document.getElementById('arc-cpu-fill'),
-    arcGpuFill: document.getElementById('arc-gpu-fill'),
 
     spCpu: document.getElementById('sp-cpu'),
     spGpu: document.getElementById('sp-gpu'),
@@ -64,9 +61,6 @@
     canvas: document.getElementById('ambient-canvas'),
   };
 
-  // Geometry constants matching SVG in index.html
-  const LOAD_ARC_MAX = 88.7;       // 110 deg of r=46.2
-  const LOAD_ARC_CIRC = 290.3;     // 2 * pi * 46.2
   const SP_PROG_CIRC = 296.57;     // 2 * pi * 47.2
 
   let activeCoverSlot = 'a';
@@ -179,30 +173,37 @@
     return keys;
   }
 
+  let lastPillKey, lastPillValue;
+  function showPill(key, label, value) {
+    if (lastPillKey !== key) {
+      els.idlePillIcon.innerHTML = PILL_ICONS[key];
+      els.idlePillLabel.textContent = label;
+      lastPillKey = key;
+    }
+    if (lastPillValue !== value) {
+      els.idlePillVal.innerHTML = value;
+      lastPillValue = value;
+    }
+  }
+
   function renderIdlePill() {
     if (activePillKey === 'ram' && typeof metricsState.ramPct === 'number') {
-      els.idlePillIcon.innerHTML = PILL_ICONS.ram;
-      els.idlePillLabel.textContent = 'RAM';
-      els.idlePillVal.innerHTML = `${metricsState.ramPct}<span class="idle-pill-unit">%</span>`;
+      showPill('ram', 'RAM', `${metricsState.ramPct}<span class="idle-pill-unit">%</span>`);
       els.idleLiquidBox.classList.remove('temp-warm', 'temp-hot');
       return;
     }
 
     if (activePillKey === 'pump' && typeof metricsState.pumpRpm === 'number' && metricsState.pumpRpm > 0) {
-      els.idlePillIcon.innerHTML = PILL_ICONS.pump;
-      els.idlePillLabel.textContent = words.pump;
       const rpmStr = metricsState.pumpRpm >= 1000
         ? `${(metricsState.pumpRpm / 1000).toFixed(1)}k`
         : String(Math.round(metricsState.pumpRpm));
-      els.idlePillVal.innerHTML = `${rpmStr}`;
+      showPill('pump', words.pump, `${rpmStr}`);
       els.idleLiquidBox.classList.remove('temp-warm', 'temp-hot');
       return;
     }
 
     activePillKey = 'liquid';
-    els.idlePillIcon.innerHTML = PILL_ICONS.liquid;
-    els.idlePillLabel.textContent = words.cool;
-    els.idlePillVal.innerHTML = `${formatTemp(metricsState.liquidTemp)}<span class="idle-deg">°</span>`;
+    showPill('liquid', words.cool, `${formatTemp(metricsState.liquidTemp)}<span class="idle-deg">°</span>`);
     applyThermalClass(els.idleLiquidBox, metricsState.liquidTemp, 42, 48);
   }
 
@@ -236,29 +237,15 @@
     updateHeatFactor();
     updateGamingState();
 
-    if (cpuPct !== null) {
-      if (els.arcCpuFill) els.arcCpuFill.setAttribute('stroke-dasharray', `${((cpuPct / 100) * LOAD_ARC_MAX).toFixed(2)} ${LOAD_ARC_CIRC}`);
-      els.idleCpuLoad.textContent = `${words.load} ${cpuPct}%`;
-      els.gmCpuLoad.textContent = `${words.load} ${cpuPct}%`;
-      els.gmCpuBar.style.width = `${cpuPct}%`;
-    } else {
-      if (els.arcCpuFill) els.arcCpuFill.setAttribute('stroke-dasharray', `0 ${LOAD_ARC_CIRC}`);
-      els.idleCpuLoad.textContent = words.load+' --%';
-      els.gmCpuLoad.textContent = words.load+' --%';
-      els.gmCpuBar.style.width = '0%';
-    }
+    showLoad(cpuPct, els.idleCpuLoad, els.gmCpuLoad, els.gmCpuBar);
+    showLoad(gpuPct, els.idleGpuLoad, els.gmGpuLoad, els.gmGpuBar);
+  }
 
-    if (gpuPct !== null) {
-      if (els.arcGpuFill) els.arcGpuFill.setAttribute('stroke-dasharray', `${((gpuPct / 100) * LOAD_ARC_MAX).toFixed(2)} ${LOAD_ARC_CIRC}`);
-      els.idleGpuLoad.textContent = `${words.load} ${gpuPct}%`;
-      els.gmGpuLoad.textContent = `${words.load} ${gpuPct}%`;
-      els.gmGpuBar.style.width = `${gpuPct}%`;
-    } else {
-      if (els.arcGpuFill) els.arcGpuFill.setAttribute('stroke-dasharray', `0 ${LOAD_ARC_CIRC}`);
-      els.idleGpuLoad.textContent = words.load+' --%';
-      els.gmGpuLoad.textContent = words.load+' --%';
-      els.gmGpuBar.style.width = '0%';
-    }
+  function showLoad(percent, idle, gaming, bar) {
+    const label = words.load + ' ' + (percent ?? '--') + '%';
+    if (idle.textContent !== label) idle.textContent = label;
+    if (gaming.textContent !== label) gaming.textContent = label;
+    bar.style.width = (percent ?? 0) + '%';
   }
 
   function updateGamingState() {
@@ -303,7 +290,6 @@
 
     els.idleCpu.textContent = c;
     els.idleGpu.textContent = g;
-    if (els.idleLiquid) els.idleLiquid.textContent = l;
 
     els.spCpu.textContent = c;
     els.spGpu.textContent = g;
@@ -318,12 +304,10 @@
     applyThermalClass(els.idleCpuBox, cpu, 75, 85);
     applyThermalClass(els.spCpuBox, cpu, 75, 85);
     applyThermalClass(els.gmCpuBox, cpu, 75, 85);
-    applyThermalClass(els.arcCpuFill, cpu, 75, 85);
 
     applyThermalClass(els.idleGpuBox, gpu, 75, 85);
     applyThermalClass(els.spGpuBox, gpu, 75, 85);
     applyThermalClass(els.gmGpuBox, gpu, 75, 85);
-    applyThermalClass(els.arcGpuFill, gpu, 75, 85);
 
     applyThermalClass(els.spLiquidBox, liquid, 42, 48);
     applyThermalClass(els.gmLiquidBox, liquid, 42, 48);
@@ -1370,7 +1354,6 @@
 
   // Calm single-vehicle traffic pool (varied across all 6 models, never saturated)
   const trafficCars = [];
-  let nextTrafficIn = 9.0;
   let lastOvertakeIdx = -1;
   let lastOncomingIdx = -1;
 
