@@ -2763,11 +2763,13 @@ function crystal(t){
     // 2b. Soft backlit obsidian-amethyst clouds when cloudy / rainy / stormy
     drawSkyClouds(t, weatherMood.cloudCover, currentLightningFlash);
 
-    // 3. Soft horizon atmospheric violet haze
+    // 3. Soft horizon atmospheric violet haze (adapts to album cover hue in Spotify mode)
+    const song = isSong();
+    const sh = Math.round(skyHue);
     const haze = ctx.createRadialGradient(cx, horY, cw * 0.02, cx, horY, cw * 0.46);
-    haze.addColorStop(0,'rgba('+tint.light+',.36)');
-    haze.addColorStop(0.42, 'rgba(139, 92, 246, 0.18)');
-    haze.addColorStop(1, 'rgba(139, 92, 246, 0)');
+    haze.addColorStop(0, song ? `hsla(${sh}, 82%, 72%, 0.36)` : 'rgba('+tint.light+',.36)');
+    haze.addColorStop(0.42, song ? `hsla(${sh}, 78%, 58%, 0.22)` : 'rgba(139, 92, 246, 0.18)');
+    haze.addColorStop(1, song ? `hsla(${sh}, 78%, 58%, 0)` : 'rgba(139, 92, 246, 0)');
     ctx.fillStyle = haze;
     ctx.fillRect(0, 0, cw, ch);
 
@@ -2792,10 +2794,10 @@ function crystal(t){
         cx, eclipseY, eclipseR * 2.05 * breath
       );
       corona.addColorStop(0, 'rgba(255, 252, 255, 0.96)');
-      corona.addColorStop(.18,'rgba('+tint.light+',.72)');
-      corona.addColorStop(0.48, 'rgba(168, 85, 247, 0.30)');
-      corona.addColorStop(0.78, 'rgba(109, 40, 217, 0.09)');
-      corona.addColorStop(1, 'rgba(109, 40, 217, 0)');
+      corona.addColorStop(.18, song ? `hsla(${sh}, 84%, 76%, 0.72)` : 'rgba('+tint.light+',.72)');
+      corona.addColorStop(0.48, song ? `hsla(${sh}, 80%, 60%, 0.32)` : 'rgba(168, 85, 247, 0.30)');
+      corona.addColorStop(0.78, song ? `hsla(${sh}, 74%, 48%, 0.10)` : 'rgba(109, 40, 217, 0.09)');
+      corona.addColorStop(1, song ? `hsla(${sh}, 74%, 48%, 0)` : 'rgba(109, 40, 217, 0)');
       ctx.fillStyle = corona;
       ctx.beginPath();
       ctx.arc(cx, eclipseY, eclipseR * 2.05 * breath, 0, Math.PI * 2);
@@ -2813,8 +2815,8 @@ function crystal(t){
       // Razor-sharp glowing upper rim
       const rimGrad = ctx.createLinearGradient(cx, eclipseY - eclipseR, cx, eclipseY + eclipseR * 0.6);
       rimGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-      rimGrad.addColorStop(0.55, 'rgba(216, 180, 254, 0.72)');
-      rimGrad.addColorStop(1, 'rgba(139, 92, 246, 0.25)');
+      rimGrad.addColorStop(0.55, song ? `hsla(${sh}, 86%, 78%, 0.76)` : 'rgba(216, 180, 254, 0.72)');
+      rimGrad.addColorStop(1, song ? `hsla(${sh}, 78%, 60%, 0.28)` : 'rgba(139, 92, 246, 0.25)');
       ctx.strokeStyle = rimGrad;
       ctx.lineWidth = Math.max(1.6, cw * 0.0042);
       ctx.beginPath();
@@ -2861,19 +2863,28 @@ function crystal(t){
 
     // Subtle eclipse reflection shimmer on the center of the grid
     const refl = ctx.createRadialGradient(cx, horY, 0, cx, horY + ch * 0.14, cw * 0.34);
-    refl.addColorStop(0, 'rgba(216, 180, 254, 0.22)');
-    refl.addColorStop(1, 'rgba(139, 92, 246, 0)');
+    refl.addColorStop(0, song ? `hsla(${sh}, 84%, 76%, 0.24)` : 'rgba(216, 180, 254, 0.22)');
+    refl.addColorStop(1, song ? `hsla(${sh}, 78%, 58%, 0)` : 'rgba(139, 92, 246, 0)');
     ctx.fillStyle = refl;
     ctx.fillRect(0, horY, cw, ch - horY);
 
-    ctx.drawImage(gridRays,0,0);
+    if (song) {
+      ctx.save();
+      ctx.filter = `hue-rotate(${Math.round(skyHue - 272)}deg)`;
+      ctx.drawImage(gridRays, 0, 0);
+      ctx.restore();
+    } else {
+      ctx.drawImage(gridRays, 0, 0);
+    }
     // Horizontal depth lines advancing smoothly toward viewer
     const rows = 10;
     const gridProgress = (t * 0.34) % 1;
     for (let r = 0; r < rows; r++) {
       const f = (r + gridProgress) / rows;
       const y = horY + Math.pow(f, 2.15) * (ch - horY);
-      ctx.strokeStyle = `rgba(192, 132, 252, ${(0.14 + f * 0.54).toFixed(3)})`;
+      ctx.strokeStyle = song
+        ? `hsla(${sh}, 84%, 72%, ${(0.14 + f * 0.54).toFixed(3)})`
+        : `rgba(192, 132, 252, ${(0.14 + f * 0.54).toFixed(3)})`;
       ctx.lineWidth = Math.max(0.9, cw * (0.0018 + f * 0.0018));
       ctx.beginPath();
       ctx.moveTo(0, y);
@@ -2889,9 +2900,9 @@ function crystal(t){
     ctx.restore();
     // 6. Crisp glowing white-violet horizon beam
     const beam = ctx.createLinearGradient(cw * 0.04, horY, cw * 0.96, horY);
-    beam.addColorStop(0, 'rgba(192, 132, 252, 0.08)');
+    beam.addColorStop(0, song ? `hsla(${sh}, 84%, 72%, 0.08)` : 'rgba(192, 132, 252, 0.08)');
     beam.addColorStop(0.5, 'rgba(255, 250, 255, 0.88)');
-    beam.addColorStop(1, 'rgba(192, 132, 252, 0.08)');
+    beam.addColorStop(1, song ? `hsla(${sh}, 84%, 72%, 0.08)` : 'rgba(192, 132, 252, 0.08)');
     ctx.strokeStyle = beam;
     ctx.lineWidth = Math.max(1.4, cw * 0.003);
     ctx.beginPath();
@@ -3093,11 +3104,11 @@ function crystal(t){
       ctx.translate(0, carH * 0.46);
       ctx.scale(1, 0.26); // Stretch radial gradient cleanly into a flat ground plane (never clipped!)
       const underG = ctx.createRadialGradient(0, 0, carW * 0.04, 0, 0, carW * 0.62);
-      underG.addColorStop(0, `rgba(217, 70, 239, ${(0.52 * boostMul).toFixed(3)})`);
-      underG.addColorStop(0.45, `rgba(168, 85, 247, ${(0.24 * boostMul).toFixed(3)})`);
-      underG.addColorStop(0.8, `rgba(139, 92, 246, ${(0.07 * boostMul).toFixed(3)})`);
-      underG.addColorStop(1, 'rgba(139, 92, 246, 0)');
-      if(isSong())underG.addColorStop(.19,'hsla('+skyHue+',84%,65%,'+Math.min(.86,.3+.55*beat())+')');
+      underG.addColorStop(0, song ? `hsla(${sh}, 86%, 68%, ${(0.52 * boostMul).toFixed(3)})` : `rgba(217, 70, 239, ${(0.52 * boostMul).toFixed(3)})`);
+      underG.addColorStop(0.45, song ? `hsla(${sh}, 82%, 60%, ${(0.24 * boostMul).toFixed(3)})` : `rgba(168, 85, 247, ${(0.24 * boostMul).toFixed(3)})`);
+      underG.addColorStop(0.8, song ? `hsla(${sh}, 76%, 54%, ${(0.07 * boostMul).toFixed(3)})` : `rgba(139, 92, 246, ${(0.07 * boostMul).toFixed(3)})`);
+      underG.addColorStop(1, song ? `hsla(${sh}, 76%, 54%, 0)` : 'rgba(139, 92, 246, 0)');
+      if(song)underG.addColorStop(.19,'hsla('+sh+',84%,65%,'+Math.min(.86,.3+.55*beat())+')');
       ctx.fillStyle = underG;
       ctx.beginPath();
       ctx.arc(0, 0, carW * 0.62, 0, Math.PI * 2);
@@ -3108,9 +3119,9 @@ function crystal(t){
       const rainReflMul = 1+wet()*.65;
       const reflLen = carH * (0.62+wet()*.16);
       const reflG = ctx.createLinearGradient(0, carH * 0.38, 0, carH * 0.38 + reflLen);
-      reflG.addColorStop(0, `rgba(232, 121, 249, ${Math.min(0.65, 0.28 * boostMul * rainReflMul).toFixed(3)})`);
-      reflG.addColorStop(0.42, `rgba(168, 85, 247, ${Math.min(0.35, 0.11 * boostMul * rainReflMul).toFixed(3)})`);
-      reflG.addColorStop(1, 'rgba(139, 92, 246, 0)');
+      reflG.addColorStop(0, song ? `hsla(${sh}, 86%, 72%, ${Math.min(0.65, 0.28 * boostMul * rainReflMul).toFixed(3)})` : `rgba(232, 121, 249, ${Math.min(0.65, 0.28 * boostMul * rainReflMul).toFixed(3)})`);
+      reflG.addColorStop(0.42, song ? `hsla(${sh}, 82%, 60%, ${Math.min(0.35, 0.11 * boostMul * rainReflMul).toFixed(3)})` : `rgba(168, 85, 247, ${Math.min(0.35, 0.11 * boostMul * rainReflMul).toFixed(3)})`);
+      reflG.addColorStop(1, song ? `hsla(${sh}, 76%, 54%, 0)` : 'rgba(139, 92, 246, 0)');
       ctx.fillStyle = reflG;
       ctx.beginPath();
       ctx.moveTo(-carW * 0.40, carH * 0.42);

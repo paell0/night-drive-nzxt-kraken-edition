@@ -1020,6 +1020,20 @@ body.ending-session .idle-ring-outer{opacity:0}
 
 .musical.mode-spotify .spotify-backdrop{opacity:var(--gantry-cover,1)}
 
+/* Sync idle chrome & dock accents to the album cover color in Spotify highway mode (preserving thermal alerts). */
+body.musical.mode-spotify .idle-top,
+body.musical.mode-spotify .idle-dock { border-color: var(--sp-accent-soft); transition: border-color 0.8s ease; }
+body.musical.mode-spotify .idle-dot { background: var(--sp-accent); box-shadow: 0 0 1.6vmin var(--sp-accent-glow); transition: background 0.8s ease, box-shadow 0.8s ease; }
+body.musical.mode-spotify .idle-sep-dot,
+body.musical.mode-spotify .idle-weather-icon,
+body.musical.mode-spotify .idle-pill-unit,
+body.musical.mode-spotify .idle-dock-metric:not(.temp-warm):not(.temp-hot) .idle-deg,
+body.musical.mode-spotify .idle-dock-metric:not(.temp-warm):not(.temp-hot) .drop-icon { color: var(--sp-accent); }
+body.musical.mode-spotify .idle-divider { background: linear-gradient(180deg, transparent 0%, var(--sp-accent-soft) 50%, transparent 100%); }
+body.musical.mode-spotify .idle-ring-outer { border-color: var(--sp-accent-soft); box-shadow: inset 0 0 4.5vmin var(--sp-accent-soft), 0 0 3.5vmin var(--sp-accent-soft); transition: border-color 0.8s ease, box-shadow 0.8s ease; }
+body.musical.mode-spotify .idle-dock-metric:not(.temp-warm):not(.temp-hot) .idle-value,
+body.musical.mode-spotify .idle-dock-metric:not(.temp-warm):not(.temp-hot) .idle-aux-val { text-shadow: 0 0.35vmin 2vmin var(--sp-accent-soft); }
+
 /* Subtle independent movement for fixed screen elements. */
 .ui-layer,.idle-ring-outer,.journey-caption{translate:var(--drift,0 0)}
 [hidden]{display:none!important}
