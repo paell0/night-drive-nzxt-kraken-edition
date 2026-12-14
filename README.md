@@ -1,6 +1,8 @@
 # Night Drive · NZXT Kraken Edition
 
-[Try the interactive demo](https://paell0.github.io/night-drive-nzxt-kraken-edition/demo.html?lang=en)  ·  [Configure your Kraken](https://paell0.github.io/night-drive-nzxt-kraken-edition/) · [Español](README.es.md)  ·  [Download ZIP](https://github.com/paell0/night-drive-nzxt-kraken-edition/archive/refs/heads/main.zip)
+[![Night Drive 3D Hardware Showcase — click to watch the full 60 FPS video](showcase.webp)](https://paell0.github.io/night-drive-nzxt-kraken-edition/showcase.mp4)
+
+[Watch full 60 FPS video](https://paell0.github.io/night-drive-nzxt-kraken-edition/showcase.mp4)  ·  [Try the interactive demo](https://paell0.github.io/night-drive-nzxt-kraken-edition/demo.html?lang=en)  ·  [Configure your Kraken](https://paell0.github.io/night-drive-nzxt-kraken-edition/)  ·  [Español](README.es.md)  ·  [Download ZIP](https://github.com/paell0/night-drive-nzxt-kraken-edition/archive/refs/heads/main.zip)
 
 Turn a circular NZXT Kraken Elite display into a synthwave road trip. A minute of driving equals a kilometre. Watch the skyline rise, cross a suspension bridge, or catch the lighthouse on a rainy coast. The display keeps CPU, GPU and coolant temperatures in view.
 

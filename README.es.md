@@ -1,6 +1,8 @@
 # Night Drive · NZXT Kraken Edition
 
-[Probar la demo](https://paell0.github.io/night-drive-nzxt-kraken-edition/demo.html?lang=es) · [Configurar mi Kraken](https://paell0.github.io/night-drive-nzxt-kraken-edition/) · [Descargar ZIP](https://github.com/paell0/night-drive-nzxt-kraken-edition/archive/refs/heads/main.zip) · [English](README.md)
+[![Night Drive 3D Hardware Showcase — haz clic para ver el vídeo completo a 60 FPS](showcase.webp)](https://paell0.github.io/night-drive-nzxt-kraken-edition/showcase.mp4)
+
+[Ver vídeo completo (60 FPS)](https://paell0.github.io/night-drive-nzxt-kraken-edition/showcase.mp4) · [Probar la demo](https://paell0.github.io/night-drive-nzxt-kraken-edition/demo.html?lang=es) · [Configurar mi Kraken](https://paell0.github.io/night-drive-nzxt-kraken-edition/) · [Descargar ZIP](https://github.com/paell0/night-drive-nzxt-kraken-edition/archive/refs/heads/main.zip) · [English](README.md)
 
 Una autopista animada para la pantalla circular de la Kraken Elite de 640 × 640. Cada minuto de conducción suma un kilómetro. Puedes recorrer la ciudad, la costa, la sierra y el túnel mientras ves las temperaturas de CPU, GPU y líquido.
 
