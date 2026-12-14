@@ -252,11 +252,13 @@ function saveSettings(req,res){
       if(text.length>=4096)throw Error();
       const next=config.normalize(JSON.parse(text));
       if(!config.vehicles.some(v=>v.id===next.car&&v.km<=trip.km))throw Error();
+      const prevAnyPlayer=prefs.anyPlayer;
       fs.writeFileSync(filename+'.tmp',JSON.stringify(next,null,2));
       fs.renameSync(filename+'.tmp',filename);
       prefs=next;
       state.trackKey='';
       state.animatedCoverUrl=null;
+      if(watcherProc && prevAnyPlayer!==prefs.anyPlayer)watcherProc.kill();
       syncMeter();
       sendJson(res,200,prefs);
       emitStatus();
@@ -275,7 +277,7 @@ function startWatcher() {
     ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', WATCHER_SCRIPT],
     {
       windowsHide: true,
-      env: {...process.env,KRAKEN_OWNER:String(process.pid)},
+      env: {...process.env,KRAKEN_OWNER:String(process.pid),KRAKEN_ANY_PLAYER:prefs.anyPlayer?'1':'0'},
       stdio: ['ignore', 'pipe', 'pipe'],
     }
   );

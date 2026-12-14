@@ -24,8 +24,8 @@ const km=desktop?desktop.km:Infinity;
 let text,locale,delay,version=0;
 const form=document.querySelector('form');
 const frame=document.querySelector('iframe');
-const selects=['lang','events','music','car','fps'];
-const flags=['cpu','gpu','liquid','cycle','calendar','audio','apple'];
+const selects=['lang','units','events','music','car','fps'];
+const flags=['cpu','gpu','liquid','cycle','calendar','anyPlayer','audio','apple'];
 const names=key=>text[key]||key.toUpperCase();
 function options(id,values,value){
   $(id).replaceChildren(...values.map(([key,label,locked])=>{
@@ -55,14 +55,17 @@ function render(){
   $('edition').textContent=desktop?'WINDOWS':'WEB';
   $('musicOptions').hidden=!desktop;
   options('lang',[['auto',text.auto],...Object.entries(languages)],draft.lang);
+  options('units',[['metric',text.metric],['imperial',text.imperial]],draft.units);
   options('fps',[15,20,24,30,45,60].map(f=>[f,f+' FPS']),draft.fps);
   options('events',['off','rare','calm','often'].map(v=>[v,text[v]]),draft.events);
   options('music',['off','road','cover'].map(v=>[v,text[v]]),draft.music);
-  $('mileage').textContent=desktop?Math.floor(km).toLocaleString(locale)+' km':'';
-  options('car',vehicles.map(v=>[v.id,v.name+(km<v.km?' · '+v.km.toLocaleString(locale)+' km':''),km<v.km]),draft.car);
+  const distUnit=draft.units==='imperial'?' mi':' km';
+  const distVal=n=>Math.floor(draft.units==='imperial'?n*0.621371:n).toLocaleString(locale)+distUnit;
+  $('mileage').textContent=desktop?distVal(km):'';
+  options('car',vehicles.map(v=>[v.id,v.name+(km<v.km?' · '+distVal(v.km):''),km<v.km]),draft.car);
   $('hue').value=draft.hue;
   checks('sensors',['cpu','gpu','liquid','cycle']);checks('roads',roads);
-  checks('season',['calendar']);checks('extras',['audio','apple']);
+  checks('season',['calendar']);checks('extras',['anyPlayer','audio','apple']);
   const [m,d]=draft.birthday.split('-').map(Number);
   options('month',[['',text.month],...Array.from({length:12},(_,i)=>[i+1,new Date(2000,i,1).toLocaleDateString(locale,{month:'short'})])],m||'');
   days();$('day').value=d||'';
@@ -85,7 +88,7 @@ function refresh(){
   $('cycle').disabled=!draft.liquid;
   $('month').disabled=!draft.calendar;
   $('day').disabled=!draft.calendar||!$('month').value;
-  $('apple').disabled=$('audio').disabled=draft.music==='off';
+  $('anyPlayer').disabled=$('apple').disabled=$('audio').disabled=draft.music==='off';
   $('locationOptions').hidden=!!desktop||!!draft.city;
   $('autoCity').checked=draft.autoCity;
   if(!draft.city)forecast=null;
@@ -115,7 +118,7 @@ function change(e){
   draft.birthday=$('month').value&&$('day').value?['month','day'].map(k=>$(k).value.padStart(2,'0')).join('-'):'';
   draft.autoCity=$('autoCity').checked;
   syncAddress();
-  if(id==='lang')render();else refresh();
+  if(id==='lang'||id==='units')render();else refresh();
 }
 form.onchange=change;
 $('hue').oninput=change;$('scene').onchange=refresh;

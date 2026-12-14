@@ -111,7 +111,14 @@
 
   function formatTemp(val) {
     if (typeof val !== 'number' || Number.isNaN(val)) return '--';
-    return String(Math.round(val));
+    const v = profile.units === 'imperial' ? (val * 9) / 5 + 32 : val;
+    return String(Math.round(v));
+  }
+
+  function formatDist(kmVal, decimals = 1) {
+    const imp = profile.units === 'imperial';
+    const v = imp ? kmVal * 0.621371 : kmVal;
+    return v.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + (imp ? ' mi' : ' km');
   }
 
   function normalizeLoadPct(val) {
@@ -409,11 +416,12 @@
         outdoor=w.temp;
         const iconSvg = getWeatherSvg(w.code, w.isDay);
         els.idleWeatherIcon.innerHTML = iconSvg;
-        els.idleWeatherTemp.textContent = `${w.temp}°`;
+        const wt = formatTemp(w.temp);
+        els.idleWeatherTemp.textContent = `${wt}°`;
         els.idleWeatherWrap.classList.remove('is-hidden');
 
         els.afkWeatherIcon.innerHTML = iconSvg;
-        els.afkWeatherTemp.textContent = `${w.temp}°`;
+        els.afkWeatherTemp.textContent = `${wt}°`;
         els.afkWeatherPill.classList.remove('is-hidden');
 
         const code = typeof w.code === 'number' ? w.code : 0;
@@ -2008,7 +2016,7 @@ function gantryClearance(){
 function overheadSign(f,depth,baseY){
   const stop=evt.stop;
   const remaining=Math.max(0,stop.at-driveTime);
-  const distance=kmForSeconds(remaining).toLocaleString(locale,{minimumFractionDigits:1,maximumFractionDigits:1})+' km';
+  const distance=formatDist(kmForSeconds(remaining),1);
   const span=44+269*depth, scale=span/160;
   const rise=gantryRise(span,depth);
   const h=rise/scale;
@@ -2220,9 +2228,13 @@ function localMoments(d,day){
   window.addEventListener('pagehide',checkpoint);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint()});
 
+  let smoothLoad=0, prevLoad=0, brakeGlow=0;
   function isSong(){return highway && isSpotifyMode}
   function beat(){return Math.min(1,(levels[0]*.5+levels[1]*.32+levels[2]*.18)/68)}
-  function speed(){return (1-ease(shutdownTime/.72))*(1-ease(parked))*ease((boot-1.6)/2)}
+  function speed(){
+    const base=(1-ease(shutdownTime/.72))*(1-ease(parked))*ease((boot-1.6)/2);
+    return base*(0.88+smoothLoad*0.48);
+  }
   function wet(){return weatherMood.isRaining?1:1-ease((Date.now()-trip.lastRain)/300000)}
   function turn(p){
     const k=Math.max(0,1-p);
@@ -2331,7 +2343,7 @@ function localMoments(d,day){
   function labels(){
     let title='',sub='',opacity=1;
     if(currentMode==='idle'&&!parked){
-      const km=n=>n.toLocaleString(locale,{maximumFractionDigits:2,minimumFractionDigits:2})+' km';
+      const km=n=>formatDist(n,2);
       if(special){
         opacity=ease(specialTime/1.5)*ease((14-specialTime)/2);
         if(special==='welcome'){
@@ -3294,7 +3306,7 @@ function crystal(t){
         ctx.restore();
       }
 
-      // Subtle pulsing bloom over the LED taillight bar
+      // Subtle pulsing bloom over the LED taillight bar + vivid crimson brake lights on deceleration / parking
       const tailPulse = 0.22 + 0.12 * Math.sin(t * 3.2) + evt.speedBoost * 0.18;
       const tailGrad = ctx.createRadialGradient(0, -carH * 0.01, carW * 0.05, 0, -carH * 0.01, carW * 0.46);
       tailGrad.addColorStop(0, `rgba(232, 121, 249, ${Math.min(0.65, tailPulse).toFixed(3)})`);
@@ -3305,6 +3317,31 @@ function crystal(t){
       ctx.beginPath();
       ctx.ellipse(0, -carH * 0.01, carW * 0.48, carH * 0.16, 0, 0, Math.PI * 2);
       ctx.fill();
+
+      if (brakeGlow > 0.03) {
+        const bg = Math.min(1, brakeGlow);
+        // Twin crimson LED brake lamps on left/right rear clusters
+        for (const side of [-1, 1]) {
+          const bx = side * carW * 0.27;
+          const by = -carH * 0.01;
+          const brG = ctx.createRadialGradient(bx, by, carW * 0.02, bx, by, carW * 0.24);
+          brG.addColorStop(0, `rgba(255, 65, 85, ${(bg * 0.92).toFixed(3)})`);
+          brG.addColorStop(0.45, `rgba(239, 28, 56, ${(bg * 0.52).toFixed(3)})`);
+          brG.addColorStop(1, 'rgba(220, 20, 48, 0)');
+          ctx.fillStyle = brG;
+          ctx.beginPath();
+          ctx.ellipse(bx, by, carW * 0.24, carH * 0.13, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Subtle red brake-light spill onto asphalt behind the bumper
+        const roadBrake = ctx.createRadialGradient(0, carH * 0.42, carW * 0.04, 0, carH * 0.42, carW * 0.52);
+        roadBrake.addColorStop(0, `rgba(244, 36, 68, ${(bg * 0.36).toFixed(3)})`);
+        roadBrake.addColorStop(1, 'rgba(220, 20, 48, 0)');
+        ctx.fillStyle = roadBrake;
+        ctx.beginPath();
+        ctx.ellipse(0, carH * 0.42, carW * 0.52, carH * 0.16, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
 
       // Peripheral warp speedlines during nitro (in screen space)
@@ -3431,7 +3468,14 @@ function crystal(t){
     direct(dtSec,jump?0:clockDt);
     els.spotifyBackdrop.classList.toggle('ending',finale>.1);
     if (!isSpotifyMode || highway || ts<fadeUntil || shutdownTime) {
-      // Smoothly damp heat & accumulate phase continuously so the grid never jumps
+      // Smoothly damp heat, organic PC load speed, and crimson brake lights on deceleration/parking
+      const targetLoad = Math.max(metricsState.cpuLoad || 0, metricsState.gpuLoad || 0) / 100;
+      const loadDelta = targetLoad - smoothLoad;
+      smoothLoad += loadDelta * Math.min(1, dtSec * 0.85);
+      const isBraking = (parked > 0.02 && parked < 0.96) || (shutdownTime > 0 && shutdownTime < 0.9) || (loadDelta < -0.06 && prevLoad > 0.18);
+      const targetBrake = isBraking ? Math.min(1, (parked > 0.02 || shutdownTime > 0) ? 1 : Math.min(1, -loadDelta * 3.8)) : 0;
+      brakeGlow += (targetBrake - brakeGlow) * Math.min(1, dtSec * (targetBrake > brakeGlow ? 6.5 : 2.8));
+      prevLoad = smoothLoad;
       if(!parked && !special && boot>4.5)stepRandomEvents(dtSec);
       stepTrafficAndPalms(dtSec*speed());
       smoothHeat += (metricsState.heatFactor - smoothHeat) * Math.min(1, dtSec * 2.5);

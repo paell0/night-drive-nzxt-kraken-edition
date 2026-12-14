@@ -114,18 +114,34 @@ while ($ownerProcess -and !$ownerProcess.HasExited) {
 
         $sessions = $mgr.GetSessions()
         $target = $null
+        $anyPlayer = ($env:KRAKEN_ANY_PLAYER -eq "1")
+        $playingStatus = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionPlaybackStatus]::Playing
 
-        # Prefer an actively playing Spotify session; fall back to any Spotify session
-        foreach ($s in $sessions) {
-            $appId = $s.SourceAppUserModelId
-            if ($appId -match "Spotify") {
+        if ($anyPlayer) {
+            # Multi-player mode: prefer actively playing Spotify, then any actively playing session, then current session
+            $anyPlaying = $null
+            foreach ($s in $sessions) {
                 $info = $s.GetPlaybackInfo()
-                if ($info.PlaybackStatus -eq [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionPlaybackStatus]::Playing) {
-                    $target = $s
-                    break
+                if ($info.PlaybackStatus -eq $playingStatus) {
+                    if ($s.SourceAppUserModelId -match "Spotify") { $target = $s; break }
+                    if ($null -eq $anyPlaying) { $anyPlaying = $s }
                 }
-                if ($null -eq $target) {
-                    $target = $s
+            }
+            if ($null -eq $target) { $target = $anyPlaying }
+            if ($null -eq $target) { $target = $mgr.GetCurrentSession() }
+        } else {
+            # Spotify-only mode: prefer an actively playing Spotify session; fall back to any Spotify session
+            foreach ($s in $sessions) {
+                $appId = $s.SourceAppUserModelId
+                if ($appId -match "Spotify") {
+                    $info = $s.GetPlaybackInfo()
+                    if ($info.PlaybackStatus -eq $playingStatus) {
+                        $target = $s
+                        break
+                    }
+                    if ($null -eq $target) {
+                        $target = $s
+                    }
                 }
             }
         }

@@ -17,8 +17,9 @@ test('a default profile has no city or birthday and disables optional audio and 
   assert.equal(c.city,null);assert.equal(c.birthday,'');assert(!c.apple&&!c.audio);
 });
 test('UTF-8 web profiles round-trip and invalid settings fall back safely',()=>{
-  const valid=config.normalize({lang:'zh',city:{name:'北京市',lat:39.91,lon:116.4},birthday:'02-29',roads:['coast','peaks']});
+  const valid=config.normalize({lang:'zh',units:'imperial',anyPlayer:true,city:{name:'北京市',lat:39.91,lon:116.4},birthday:'02-29',roads:['coast','peaks']});
   assert.deepEqual(config.decode(config.encode(valid)),valid);
+  assert.equal(config.normalize({units:'kelvin'}).units,'metric');
   for(const v of ['04-31','02-30','12-00','00-15',123])assert.equal(config.normalize({birthday:v}).birthday,'');
   assert.deepEqual(config.decode('%%%'),config.defaults);
   assert.deepEqual(config.normalize({lang:'__proto__',car:'../',events:'bad',hue:900,fps:1,city:{name:'Bad',lat:1,lon:-200},roads:[]}),config.defaults);

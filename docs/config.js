@@ -7,13 +7,14 @@ const NightDrive = (() => {
     ['rx7','RX-7',10000,'rx7.svg'],['nova','Nova GT',25000,'nova.svg'],['pearl','Pearl',50000,'pearl.svg']
   ].map(([id,name,km,file])=>({id,name,km,src:'assets/'+file}));
   const roads=['palms','city','coast','peaks','tunnel'];
-  const defaults={lang:'auto',hue:0,city:null,autoCity:true,birthday:'',car:'countach',events:'calm',roads,
-    cpu:true,gpu:true,liquid:true,cycle:true,fps:30,calendar:true,music:'road',audio:false,apple:false};
+  const defaults={lang:'auto',units:'metric',hue:0,city:null,autoCity:true,birthday:'',car:'countach',events:'calm',roads,
+    cpu:true,gpu:true,liquid:true,cycle:true,fps:30,calendar:true,music:'road',anyPlayer:false,audio:false,apple:false};
   function normalize(input){
     const c=input && typeof input==='object' ? input : {};
     const out={...defaults};
     for(const k of Object.keys(defaults)) if(typeof defaults[k]==='boolean'&&typeof c[k]==='boolean')out[k]=c[k];
     if(Object.hasOwn(languages,c.lang))out.lang=c.lang;
+    if(['metric','imperial'].includes(c.units))out.units=c.units;
     if(Number.isInteger(c.hue)&&Math.abs(c.hue)<=180)out.hue=c.hue;
     if([15,20,24,30,45,60].includes(c.fps))out.fps=c.fps;
     if(['off','rare','calm','often'].includes(c.events))out.events=c.events;

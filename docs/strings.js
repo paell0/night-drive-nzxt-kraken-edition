@@ -56,7 +56,12 @@ const strings = {
     "anniv": "Kraken anniversary",
     "distance": "Total distance",
     "coffee": "Buy me a coffee",
-    "quick": "No download needed. Open in CAM or paste the URL into Web Integration."
+    "quick": "No download needed. Open in CAM or paste the URL into Web Integration.",
+    "units": "Units",
+    "metric": "°C · km",
+    "imperial": "°F · mi",
+    "media": "Music & media",
+    "anyPlayer": "Any media player (YouTube, Apple Music…)"
   },
   "es": {
     "language": "Idioma",
@@ -115,7 +120,12 @@ const strings = {
     "anniv": "Aniversario del Kraken",
     "distance": "Distancia total",
     "coffee": "Invítame a un café",
-    "quick": "Sin descargas. Abre en CAM o pega la URL en Integración web."
+    "quick": "Sin descargas. Abre en CAM o pega la URL en Integración web.",
+    "units": "Unidades",
+    "metric": "°C · km",
+    "imperial": "°F · mi",
+    "media": "Música y reproductor",
+    "anyPlayer": "Cualquier reproductor (YouTube, Apple Music…)"
   },
   "fr": {
     "language": "Langue",
@@ -174,7 +184,12 @@ const strings = {
     "anniv": "Anniversaire Kraken",
     "distance": "Distance totale",
     "coffee": "Offrez-moi un café",
-    "quick": "Sans téléchargement. Ouvrez dans CAM ou collez l’URL dans Intégration web."
+    "quick": "Sans téléchargement. Ouvrez dans CAM ou collez l’URL dans Intégration web.",
+    "units": "Unités",
+    "metric": "°C · km",
+    "imperial": "°F · mi",
+    "media": "Musique et lecteur",
+    "anyPlayer": "Tout lecteur multimédia (YouTube, Apple Music…)"
   },
   "de": {
     "language": "Sprache",
@@ -233,7 +248,12 @@ const strings = {
     "anniv": "Kraken-Jubiläum",
     "distance": "Gesamtstrecke",
     "coffee": "Spendier mir einen Kaffee",
-    "quick": "Kein Download nötig. In CAM öffnen oder die URL in Web-Integration einfügen."
+    "quick": "Kein Download nötig. In CAM öffnen oder die URL in Web-Integration einfügen.",
+    "units": "Einheiten",
+    "metric": "°C · km",
+    "imperial": "°F · mi",
+    "media": "Musik & Medien",
+    "anyPlayer": "Beliebiger Player (YouTube, Apple Music…)"
   },
   "it": {
     "language": "Lingua",
@@ -292,7 +312,12 @@ const strings = {
     "anniv": "Anniversario Kraken",
     "distance": "Distanza totale",
     "coffee": "Offrimi un caffè",
-    "quick": "Nessun download. Apri in CAM o incolla l’URL in Integrazione web."
+    "quick": "Nessun download. Apri in CAM o incolla l’URL in Integrazione web.",
+    "units": "Unità",
+    "metric": "°C · km",
+    "imperial": "°F · mi",
+    "media": "Musica e lettore",
+    "anyPlayer": "Qualsiasi lettore (YouTube, Apple Music…)"
   },
   "pt": {
     "language": "Idioma",
@@ -351,7 +376,12 @@ const strings = {
     "anniv": "Aniversário Kraken",
     "distance": "Distância total",
     "coffee": "Paga-me um café",
-    "quick": "Sem transferências. Abra no CAM ou cole o URL em Integração Web."
+    "quick": "Sem transferências. Abra no CAM ou cole o URL em Integração Web.",
+    "units": "Unidades",
+    "metric": "°C · km",
+    "imperial": "°F · mi",
+    "media": "Música e leitor",
+    "anyPlayer": "Qualquer leitor (YouTube, Apple Music…)"
   },
   "nl": {
     "language": "Taal",
@@ -410,7 +440,12 @@ const strings = {
     "anniv": "Kraken-jubileum",
     "distance": "Totale afstand",
     "coffee": "Trakteer me op koffie",
-    "quick": "Geen download nodig. Open in CAM of plak de URL in Webintegratie."
+    "quick": "Geen download nodig. Open in CAM of plak de URL in Webintegratie.",
+    "units": "Eenheden",
+    "metric": "°C · km",
+    "imperial": "°F · mi",
+    "media": "Muziek & speler",
+    "anyPlayer": "Elke mediaspeler (YouTube, Apple Music…)"
   },
   "pl": {
     "language": "Język",
@@ -469,7 +504,12 @@ const strings = {
     "anniv": "Rocznica Kraken",
     "distance": "Całkowity dystans",
     "coffee": "Postaw mi kawę",
-    "quick": "Bez pobierania. Otwórz w CAM lub wklej adres w sekcji Integracja internetowa."
+    "quick": "Bez pobierania. Otwórz w CAM lub wklej adres w sekcji Integracja internetowa.",
+    "units": "Jednostki",
+    "metric": "°C · km",
+    "imperial": "°F · mi",
+    "media": "Muzyka i odtwarzacz",
+    "anyPlayer": "Dowolny odtwarzacz (YouTube, Apple Music…)"
   },
   "ru": {
     "language": "Язык",
@@ -528,7 +568,12 @@ const strings = {
     "anniv": "Годовщина Kraken",
     "distance": "Общий пробег",
     "coffee": "Угостить меня кофе",
-    "quick": "Без установки. Откройте в CAM или вставьте ссылку в разделе веб-интеграции."
+    "quick": "Без установки. Откройте в CAM или вставьте ссылку в разделе веб-интеграции.",
+    "units": "Единицы",
+    "metric": "°C · km",
+    "imperial": "°F · mi",
+    "media": "Музыка и плеер",
+    "anyPlayer": "Любой плеер (YouTube, Apple Music…)"
   },
   "zh": {
     "language": "语言",
@@ -587,6 +632,11 @@ const strings = {
     "anniv": "Kraken 周年",
     "distance": "总里程",
     "coffee": "请我喝杯咖啡",
-    "quick": "无需下载。直接在 CAM 中打开，或将网址粘贴到网页集成中。"
+    "quick": "无需下载。直接在 CAM 中打开，或将网址粘贴到网页集成中。",
+    "units": "单位",
+    "metric": "°C · km",
+    "imperial": "°F · mi",
+    "media": "音乐与播放器",
+    "anyPlayer": "支持任意播放器 (YouTube、Apple Music…)"
   }
 };

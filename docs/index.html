@@ -35,6 +35,7 @@
           <label><span data-t="language"></span><select id="lang"></select></label>
           <label><span data-t="fps"></span><select id="fps"></select></label>
         </div>
+        <label><span data-t="units"></span><select id="units"></select></label>
         <label><span data-t="hue"></span> <output id="degrees"></output><input id="hue" type="range" min="-180" max="180"></label>
         <span data-t="sensors"></span><div class="chips" id="sensors"></div>
       </section>
@@ -57,7 +58,7 @@
         <small><a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · GeoNames</small>
       </section>
       <section id="musicOptions">
-        <h2>Spotify</h2>
+        <h2 data-t="media"></h2>
         <select id="music" aria-label="Spotify"></select><div id="extras" class="chips"></div>
       </section>
       <footer class="row"><button id="reset" type="button" data-t="reset"></button><button class="primary" id="save" data-t="save"></button><output id="status" aria-live="polite"></output><a class="coffee" href="https://buymeacoffee.com/paell0" target="_blank" rel="noopener noreferrer" data-t="coffee">Buy me a coffee</a></footer>
