@@ -214,7 +214,7 @@
 
     const nextIdx = (keys.indexOf(activePillKey) + 1) % keys.length;
     const nextKey = keys[nextIdx];
-    if(settingsPreview){
+    if(preview){
       activePillKey=nextKey;
       renderIdlePill();
       return;
@@ -3400,7 +3400,7 @@ function crystal(t){
     if(ts+.6<frameDue){requestAnimationFrame(tick);return}
     const interval=1000/fps;
     frameDue=(ts-frameDue>interval?ts:frameDue)+interval;
-    if(!settingsPreview&&ts-lastShift>1000){
+    if(!preview&&ts-lastShift>1000){
       lastShift=ts;
       shiftX=2*Math.sin(ts/91000);shiftY=2*Math.sin(ts/133000);
       scope.style.setProperty('--drift',shiftX/6.4+'% '+shiftY/6.4+'%');

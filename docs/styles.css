@@ -372,7 +372,7 @@ body.mode-idle .ui-idle {
   backdrop-filter: blur(14px);
 }
 
-/* Keep the settings preview stable over the moving road. */
+/* Keep the preview and demo temperature dock stable over the moving road. */
 .settings-preview .idle-dock {
   background: linear-gradient(160deg, rgb(var(--tone-dock-top)), rgb(var(--tone-dock-bottom)));
   backdrop-filter: none;

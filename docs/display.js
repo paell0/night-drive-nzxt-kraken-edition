@@ -3,7 +3,7 @@ const params=new URLSearchParams(location.search);
 const demo=params.has('demo') && window.parent!==window;
 const preview=demo||(params.has('preview') && window.parent!==window);
 const settingsPreview=preview&&!demo;
-document.documentElement.classList.toggle('settings-preview',settingsPreview);
+document.documentElement.classList.toggle('settings-preview',preview);
 const local=desktop!==null&&!preview;
 const linked=!desktop&&!preview&&params.get('kraken')==='1'&&!params.has('config')&&!location.hash;
 const profile=linked?NightDrive.normalize(NightDrive.read('prefs',null)):demo?NightDrive.normalize({lang:params.get('demo')}):local?NightDrive.normalize(desktop.prefs):NightDrive.decode(params.get('config')||location.hash.slice(1).split('?')[0]);

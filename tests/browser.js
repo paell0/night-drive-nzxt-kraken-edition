@@ -152,6 +152,11 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
           assert.equal(await tour.locator('a.coffee').getAttribute('href'),support);
           assert.equal(await tour.locator('a.coffee').innerText(),lang==='es'?'Invítame a un café':'Buy me a coffee');
           await tour.click('#auto');
+          const demoDock=lcd.locator('.idle-dock');
+          assert.equal(await demoDock.evaluate(el=>getComputedStyle(el).backdropFilter),'none');
+          const demoDockSize=await demoDock.boundingBox();
+          await tour.waitForTimeout(300);
+          assert.deepEqual(await demoDock.boundingBox(),demoDockSize);
           for(const id of ['#roads button','#forward','select option']){
             const n=id==='#forward'?14:await tour.locator(id).count();
             for(let i=0;i<n;i++){
