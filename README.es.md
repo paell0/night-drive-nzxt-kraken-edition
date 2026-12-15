@@ -6,6 +6,8 @@
 
 Una autopista animada para la pantalla circular de la Kraken Elite de 640 × 640. Cada minuto de conducción suma un kilómetro. Puedes recorrer la ciudad, la costa, la sierra y el túnel mientras ves las temperaturas de CPU, GPU y líquido.
 
+Dentro de Costa, la carretera alterna entre la [playa](https://paell0.github.io/night-drive-nzxt-kraken-edition/demo.html?lang=es&coast=beach) y el [paseo marítimo](https://paell0.github.io/night-drive-nzxt-kraken-edition/demo.html?lang=es&coast=boardwalk). Puedes probar ambos en la demo.
+
 ¿Te gusta Night Drive? Ayúdame a preparar la próxima actualización. 💜
 
 [![Invítame a un café](https://img.shields.io/badge/☕%20Inv%C3%ADtame%20a%20un%20caf%C3%A9-36254E?style=for-the-badge)](https://buymeacoffee.com/paell0)

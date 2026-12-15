@@ -1862,6 +1862,217 @@
     }
     ctx.restore();
   }
+// Beach and boardwalk share the road projection. Use distance for objects
+// and the animation clock for waves, so the shore follows the car on curves.
+const coastPaths=new Map();
+function boardwalkAt(seconds){
+  return ease((Math.abs(seconds%300-150)-59)/32);
+}
+function shoreline(t,y,visibility,objects){
+ const night=tint.stars>.6, rain=weatherMood.isRaining||weatherMood.snow;
+ const travel=driveTime+8, board=boardwalkAt(driveTime);
+ const foam=night?'#83e3ff':'#ffdddc',rim=night?'#ce95ff':'#ffb998',ink='#211231';
+ const xAt=(d,side)=>320+turn(d)+side*(51+780*d+Math.min(1,d*14)*(16*Math.sin(16*d+t*.44)+5*Math.sin(39*d-t*.48)));
+ const Y=d=>y+(640-y)*d;
+ const shape=(d,fill,stroke=rim,w=1.35)=>{
+   let p=coastPaths.get(d);
+   if(!p){
+     p=new Path2D(d);
+     coastPaths.set(d,p);
+   }
+   if(fill){ctx.fillStyle=fill;ctx.fill(p)}
+   if(stroke){ctx.lineWidth=w;ctx.strokeStyle=stroke;ctx.stroke(p)}
+ };
+ ctx.save();ctx.globalAlpha=visibility;ctx.lineJoin='round';ctx.lineCap='round';
+ if(!objects){
+  const sand=ctx.createLinearGradient(0,y,0,585);
+  sand.addColorStop(0,night?'#593562':'#b36777');sand.addColorStop(.52,night?'#291937':'#573050');sand.addColorStop(1,'#150c24');
+  ctx.beginPath();
+  for(const a of [-1,1])for(let i=0;i<=70;i++){let d=(a<0?i:70-i)/70;ctx.lineTo(xAt(d,a),Y(d))}
+  ctx.closePath();ctx.fillStyle=sand;ctx.fill();
+  ctx.save();ctx.clip();
+  const rng=mulberry32(890);
+  for(let i=0;i<94;i++){
+   let d=(rng()+t*.025)%1,x=320+(rng()-.5)*(100+1550*d);
+   line(x,Y(d*d),x+1+d*6,Y(d*d),'#ffdfec36',.65);
+  }
+  for(const a of [-1,1])for(let i=1;i<5;i++){
+   line(320+a*36,y,320+a*(280+145*i),640,'#f8bce627',1);
+  }
+  for(let i=0;i<10;i++){let d=((i+t*.34%1)/10)**2.15;line(0,Y(d),640,Y(d),'#f0abdb32',1)}
+  ctx.restore();
+  for(const a of [-1,1]){
+   for(let j=0;j<4;j++){
+    ctx.beginPath();
+    for(let i=0;i<=70;i++){
+     let d=i*.006, drift=(rain?13:7)*Math.sin(t*1.35-8*d+j*1.4);
+     ctx.lineTo(xAt(d,a)+a*(j*22+drift)*Math.min(1,d*14),Y(d));
+    }
+    ctx.lineWidth=j?1.15:2.6;ctx.strokeStyle=foam+(j?'59':'e5');ctx.stroke();
+   }
+   for(let i=0;i<38;i++){
+    let d=i*.009;dot(xAt(d,a)+a*(rng()*14+Math.sin(t*1.35-8*d)*7),Y(d)+rng()*2,.4+rng(),foam+'99');
+   }
+  }
+  if(board>0){
+   ctx.save();ctx.globalAlpha*=board;
+   for(const a of [-1,1]){
+    ctx.beginPath();
+    for(const l of [1,-1])for(let i=0;i<=32;i++){const d=(l===1?i:32-i)/32;ctx.lineTo(320+turn(d)+a*(39+d*(l===1?355:255)),Y(d))}
+    ctx.closePath();ctx.fillStyle='#331c39';ctx.fill();ctx.strokeStyle=rim;ctx.lineWidth=1;ctx.stroke();
+    for(let i=0;i<30;i++){const d=((i+t*1.02%1)/30)**2.15;line(320+turn(d)+a*(39+d*255),Y(d),320+turn(d)+a*(39+d*355),Y(d),'#cc92a45c',1)}
+   }
+   ctx.restore();
+  }
+  ctx.restore();return;
+ }
+ const moment=travel%90;
+ const quiet=!evt.active&&!trafficCars.length&&!special;
+ const passage=Math.floor(travel/90);
+ const boat=ease(moment/4)*ease((29-moment)/5)*(1-board);
+ if(board>0){
+   ctx.save();ctx.globalAlpha*=board;
+   for(let i=0;i<8;i++){const x=8+i*14;line(x,y+21,x,y+34-i*1.25,ink,3);line(x,y+18,x,y+23,rim,1)}
+   line(0,y+23,109,y+19,ink,5);line(0,y+21,109,y+17,rim,1.3);
+   line(96,y+18,96,y-8,ink,2);dot(96,y-9,1.8,'#ffdea4');
+   ctx.restore();
+ }
+ if(!rain&&quiet&&passage%3===1&&moment>30&&moment<35){
+  const u=(moment-30)/5;
+  ctx.save();ctx.beginPath();ctx.rect(5,0,180,y+21);ctx.clip();ctx.translate(42+86*u,y+35-39*Math.sin(Math.PI*u));ctx.rotate((u-.5)*2.9);
+  shape('M-16 5Q-11 -3 -5 -5L-9 -10Q-3 -10 1 -6Q10 -7 14 -2L19 -1Q13 3 6 0Q-5 -2 -16 5L-22 8L-19 3L-24 0Z',ink,'#dfcbff',1);ctx.restore();
+ }else if(!rain&&boat>0){
+  ctx.save();ctx.globalAlpha*=boat;ctx.translate(98+24*Math.sin(t*.09),y+9+Math.sin(t*1.5));ctx.rotate(.04*Math.sin(t));
+  shape('M-16 -4H17L11 0H-10Z',ink,rim,1);
+  line(0,-4,0,-33,rim,1);
+  shape('M-2 -31L-14 -7H-2Z M3 -25L12 -8H3Z',night?'#392346':'#c47b97',rim,.9);
+  if(night){aura(0,-31,8,'#ffb07099');dot(0,-31,1.3,'#ffedcd')}
+  ctx.restore();
+  if(!night&&passage%2)for(let i=0;i<3;i++){ctx.save();ctx.translate(145+32*Math.sin(t*.24)+i*19,210+i*9+6*Math.cos(t*.61+i));const v=Math.sin(3*t+i)*4;ctx.beginPath();ctx.moveTo(-8,v);ctx.quadraticCurveTo(-4,-3,0,2);ctx.quadraticCurveTo(4,-3,8,v);ctx.strokeStyle='#f9d5ea';ctx.lineWidth=1.2;ctx.stroke();ctx.restore()}
+ }
+ if(!night&&!rain&&quiet&&passage%2===0&&moment>=38&&moment<58){
+   ctx.save();ctx.globalAlpha*=ease((moment-38)/4)*ease((58-moment)/4);
+   ctx.translate(155+15*Math.cos(t*.55),206+8*Math.sin(t*.84));
+   shape('M0 0Q-38 49 -5 134',null,'#ffe9df70',.9);
+   ctx.rotate(-.27+.11*Math.cos(t));shape('M0 -16L15 -4L0 21L-15 -4Z','#c74d78','#ffbd97');
+   shape('M0 -16L15 -4H0V21L-15 -4H0Z','#ffd39c',null);
+   ctx.restore();
+ }
+ function shade(){
+   line(-2,0,4,-72,'#eed0eb',2);
+   if(rain||night){
+    shape('M4 -75 Q-5 -54 -6 -20 L1 -24 L6 -19 L9 -50Z','#452855');
+    line(4,-71,1,-24,rim,1);line(-3,-43,8,-42,rim,2);
+   }else{
+    shape('M-45 -51 Q-35 -70 4 -72 Q38 -69 47 -51 Q37 -42 25 -50 Q13 -43 1 -50 Q-11 -42 -22 -50 Q-34 -43 -45 -51Z','#ac426f');
+    shape('M4 -72 Q-15 -68 -22 -50 Q-11 -42 1 -50Z M4 -72 Q24 -67 25 -50 Q37 -42 47 -51 Q38 -69 4 -72Z','#ffba9a');
+    line(-44,-51,46,-51,'#ffd3c3',1);
+   }
+   shape('M-35 -22L-23 -10L13 -12L22 -8L-26 -6Z','#824069');
+   line(-21,-7,-25,0,rim,1.6);line(9,-9,14,-2,rim,1.6);
+ }
+ function castle(){
+  shape('M-30 0L-26 -22H-29V-30H-23V-26H-18V-30H-12V-22H-15L-13 -16H-9L-8 -35H-11V-44H-5V-39H0V-44H6V-39H11V-44H16V-35H13L15 -16H18L19 -23H16V-30H22V-26H26V-30H32V-22H29L34 0Z','#794057');
+  shape('M-5 0V-7Q2 -18 9 -7V0',ink);line(4,-44,4,-65,rim,1.5);
+  shape('M4 -65L22 -60L4 -55Z','#ff638a');line(-9,-35,14,-35,rim,1);
+  line(-28,-22,-13,-22,rim);line(18,-22,30,-22,rim);
+ }
+ function hut(){
+  for(let x of [-27,22])line(x,0,x,-39,rim,3);
+  line(-27,-2,22,-34,rim);line(-27,-34,22,-2,rim);
+  shape('M-38 -36H38V-31H-38Z',ink);
+  shape('M-29 -36V-84H29V-36Z','#563057');
+  shape('M-40 -81L-20 -98H22L41 -81Z','#954064');
+  shape('M-22 -73H21V-54H-22Z',night?'#e78293':ink);
+  for(let i of [-8,7])line(i,-73,i,-54,rim,1.6);
+  for(let i=0;i<6;i++)line(24+4*i,-31+6*i,38+4*i,-31+6*i,rim,1.6);
+  line(-3,-49,-3,-40,'#fff1c9',3);line(-8,-44.5,2,-44.5,'#fff1c9',3);
+  if(night&&board>.5){
+   shape('M-29 -76H29V-57H-29Z','#301b47','#ff9dcd');
+   ctx.font='bold 14px monospace';ctx.textAlign='center';ctx.fillStyle='#ffcbdb';ctx.fillText('PLAYA',0,-61);
+   aura(0,-64,40,'#ff9b7266');line(-37,-80,38,-80,'#75faff',2)}
+ }
+ function fire(){
+  aura(0,-15,66,'#ff643e75');
+  line(-16,-2,14,-7,'#ff9461',4);line(-16,-7,15,-2,'#ffba80',4);
+  for(let i=0;i<3;i++){ctx.save();ctx.translate(i*6-6,-7);ctx.scale(.8,.6+.24*Math.cos(5*t+i)+.35*(i===1));shape('M0 0Q-12 -6 3 -32Q-1 -21 7 -14Q13 -1 0 0','#ff6f54','#ffce7e');ctx.restore()}
+  dot(0,-10,5,'#ffdb98')
+ }
+ function ball(){
+  ctx.save();ctx.translate(34+9*Math.sin(t),-9);ctx.rotate(t*.7);
+  dot(0,0,9,'#ffbb96');shape('M0 0Q-4 -5 0 -9A9 9 0 0 1 9 0Q4 -4 0 0M0 0Q5 4 0 9A9 9 0 0 1 -9 0Q-4 4 0 0','#be4479',null);dot(0,0,2,'#fff1dc');ctx.restore()
+ }
+
+ function crab(){
+   ctx.save();ctx.translate(31+6*Math.sin(t*1.7),-5);
+   dot(0,0,5,'#ff8b89');
+   for(const a of [-1,1]){
+     line(a*3,0,a*10,-5,rim,1.5);dot(a*10,-6,2.6,'#ff8b89');
+     for(let i=0;i<3;i++)line(a*3,0,a*(5+i*2),3+i,rim);
+   }
+   ctx.restore();
+ }
+ function lamp(){
+   line(0,0,0,-94,'#21152f',5);
+   line(1,0,1,-94,rim,1.2);
+   shape('M-5 -93L-9 -111L0 -117L9 -111L5 -93Z',night?'#ffd3ab':'#584467');
+   line(-9,-110,9,-110,rim,1.4);
+   if(night){
+     aura(0,-101,35,'#ffd7af99');
+     line(-5,-98,5,-98,'#fffcdd',2);
+     ctx.fillStyle='#ffb5a01c';ctx.beginPath();ctx.ellipse(0,0,27,6,0,0,TAU);ctx.fill();
+   }
+ }
+ ctx.restore();
+ // Pick each plot when it enters at the horizon, never swap an object in view.
+ const beach=['shade','castle','palm','shade','hut','palm'];
+ const promenade=['hut','palm','lamp','shade','palm','lamp'];
+ const phase=travel/15;
+ function addPlot(side,d,kind,index,offset){
+   if(d<=.04||d>=.63)return;
+   const alpha=visibility*ease((d-.04)*9)*ease((.63-d)*6);
+   const x=320+turn(d)+side*(40+d*offset);
+   objects.push({coastal:true,depth:d,paint(){
+     ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+     ctx.translate(x,Y(d));ctx.scale(3.12*d,3.12*d);ctx.globalAlpha=alpha;
+     ctx.fillStyle='#150c2477';ctx.beginPath();ctx.ellipse(0,0,40,4,0,0,TAU);ctx.fill();
+     if(kind==='palm'){
+       const img=palmSprites[0].wire;
+       if(img){
+         const w=156*img.width/img.height;
+         ctx.scale(side,1);ctx.drawImage(img,-w*.38,-156,w,156);
+         if(october)hangingCharm(img,-w*.38,w,156,t,index);
+         else if(festive)palmLights(img,-w*.38,w,156,t);
+       }
+     }else if(kind==='shade'){
+       shade();
+       if(!night&&!rain){
+         if(index%2===0)ball();else crab();
+       }
+     }else if(kind==='hut')hut();
+     else if(kind==='lamp')lamp();
+     else if(night&&!rain)fire();
+     else castle();
+     ctx.restore();
+   }});
+ }
+ for(const side of [-1,1]){
+   const offset=side===-1?.96:.83;
+   const pos=phase+offset;
+   for(let i=0;i<3;i++){
+     const age=pos%1+i, d=.036*4**age;
+     const slot=Math.floor(pos)-i;
+     const index=slot+(side===1?1:0);
+     const onDeck=boardwalkAt(Math.max(0,driveTime-15*age))>.5;
+     const kind=(onDeck?promenade:beach)[(index+6)%6];
+     addPlot(side,d,kind,index,onDeck?530:488);
+   }
+ }
+ // A distant leaning palm passes behind every other group of umbrellas.
+ const age=(phase+.23)%6;
+ if(age<2.1&&boardwalkAt(Math.max(0,driveTime-15*age))<.5)addPlot(-1,.043*4**age,'palm',0,655);
+}
+
   function water(t,alpha,y) {
     if(!alpha) return;
     ctx.save(); ctx.globalAlpha=alpha;
@@ -2934,6 +3145,8 @@ function crystal(t){
     }
 
     water(t,route.coast,horY);
+    const shore=route.coast*(1-bridgeAlpha)*(1-secret)*(1-ease(parked));
+    if(shore>0)shoreline(t,horY,shore,null);
     // Glossy dark 3-lane coastal highway (car cruises cleanly in the center lane)
     const roadTopW = cw * 0.052;
     const roadBotW = cw * 0.44;
@@ -2953,8 +3166,12 @@ function crystal(t){
 
     if(bridgeAlpha)bridge(t);
     // 7. Holographic Cyber-Grid wireframe palm boulevard (6 profiles, smooth fade-in & smooth off-screen exit)
-    const roadObjects=palmInstances.slice().sort((a,b)=>plotPosition(a)-plotPosition(b));
+    const roadObjects=palmInstances.slice();
+    if(shore>0)shoreline(t,horY,shore,roadObjects);
+    const objectDepth=p=>p.coastal?p.depth:Math.max(0,plotPosition(p))**2.05*1.07;
+    roadObjects.sort((a,b)=>objectDepth(a)-objectDepth(b));
     for(const p of roadObjects){
+      if(p.coastal){p.paint();continue}
       const position=plotPosition(p);
       if(position<=0)continue;
       const depth=Math.pow(position,2.05);
@@ -3583,7 +3800,7 @@ window.showScene=({time,road,id,m,s,c,holiday,vehicle})=>{
  demoMode=m;
  demoTime=time-Date.now()%60000;
  const d=new Date(time),hr=d.getHours();
- driveTime=[470,1410,2240,3290,3550,1810,1210,2400][road];
+ driveTime=[470,1410,2250,3290,3550,1810,1210,2400,2070][road];
  flock=-1;jump=null;
  if(id==='flock')flock=.13;
  if(id==='mist')driveTime=2911;

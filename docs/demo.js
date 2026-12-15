@@ -6,7 +6,7 @@ $('lead').textContent=tx('Explora la autopista que diseñé para la pantalla de 
 $('foot').textContent=tx('Datos simulados. Spotify se muestra sin audio. Cada tramo dura 15 minutos en la Kraken. Aquí puedes saltar de uno a otro.|Simulated data. Spotify runs silently. Each stretch lasts 15 minutes on the Kraken. Jump between them here.');
 $('routeTitle').textContent=tx('Carretera|Road');$('timeTitle').textContent=tx('Hora del día|Time of day');
 $('back').ariaLabel=tx('Anterior|Previous');$('forward').ariaLabel=tx('Siguiente|Next');
-const roads=['Palmeras|Palms','Ciudad|City','Costa|Coast','Sierra|Mountains','Túnel|Tunnel','Puente|Bridge','Curvas|Bends','Valle secreto|Hidden valley'];
+const roads=['Palmeras|Palms','Ciudad|City','Playa|Beach','Sierra|Mountains','Túnel|Tunnel','Puente|Bridge','Curvas|Bends','Valle secreto|Hidden valley','Paseo marítimo|Boardwalk'];
 const menus={
  sky:['Clima|Weather','Despejado|Clear','Nubes|Clouds','Viento|Wind','Niebla|Fog','Lluvia|Rain','Tormenta|Storm','Nieve|Snow','Tras la lluvia|Wet road'],
  vehicle:['Garaje|Garage','Countach','911 Turbo','F40','Skyline R34','RX-7','Nova GT','Perla|Pearl'],
@@ -33,7 +33,7 @@ function renderScene(){
  $('screen').contentWindow.showScene?.({time:+d,road,id:events[option('eventId')],m:option('screenMode'),s:option('session'),c:option('sky'),holiday:option('holiday'),vehicle:option('vehicle')});
 }
 // Road, time, weather, event, display, holiday, session, car
-const tour=[[0,Number($('hours').value),0,1],[0,1150,0,20],[1,1150,5],[5,395],[2,1260,7,0,1,0,0,1],[3,1360,0,7],[4,1230,0,21],[6,1120,0,3,0,0,0,2],[0,1310,0,2],[1,1300,0,0,2],[7,1350],[0,1290,6,0,0,1],[2,1190,0,0,5],[0,445,0,0,0,0,1]];
+const tour=[[0,Number($('hours').value),0,1],[0,1150,0,20],[1,1150,5],[5,395],[2,1152],[8,1365,7,0,1,0,0,1],[3,1360,0,7],[4,1230,0,21],[6,1120,0,3,0,0,0,2],[0,1310,0,2],[1,1300,0,0,2],[7,1350],[0,1290,6,0,0,1],[2,1190,0,0,5],[0,445,0,0,0,0,1]];
 const menuKeys=Object.keys(menus);
 function manual(id){
  autoRun=false;
@@ -90,7 +90,15 @@ $('back').onclick=()=>visit(seq-1);$('forward').onclick=()=>visit(seq+1);
 $('auto').onclick=()=>{autoRun=!autoRun;if(autoRun)visit(seq);else statusLine()};
 $('screen').onload=()=>{
   visit(seq);
-  const holidayParam=new URLSearchParams(location.search).get('holiday');
+  const query=new URLSearchParams(location.search);
+  const holidayParam=query.get('holiday');
+  const coast=query.get('coast');
+  if(!holidayParam&&(coast==='beach'||coast==='boardwalk')){
+    manualTime=true;
+    road=coast==='boardwalk'?8:2;
+    $('hours').value=road===8?1350:1152;
+    manual('roads');
+  }
   if(holidayParam==='halloween'||holidayParam==='october'){
     $('holiday').selectedIndex=holidayParam==='october'?7:3;
     manual('holiday');

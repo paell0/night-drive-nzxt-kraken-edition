@@ -160,7 +160,7 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
           await tour.waitForTimeout(300);
           assert.deepEqual(await demoDock.boundingBox(),demoDockSize);
           for(const id of ['#roads button','#forward','select option']){
-            const n=id==='#forward'?14:await tour.locator(id).count();
+            const n=id==='#forward'?15:await tour.locator(id).count();
             for(let i=0;i<n;i++){
               await tour.evaluate(([id,i])=>{
                 const el=document.querySelectorAll(id)[i]||document.querySelector(id);
@@ -174,6 +174,14 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
           await tour.setViewportSize({width:370,height:820});
           assert(await tour.evaluate(()=>document.body.scrollWidth<=370));
           if(lang==='es'){
+            for(const [scene,label] of [['beach','Playa'],['boardwalk','Paseo marítimo']]){
+              await tour.goto(base+'/demo.html?lang=es&coast='+scene);
+              await tour.locator('#roads button[aria-pressed=true]').filter({hasText:label}).waitFor();
+              await lcd.locator('#idle-clock').getByText(scene==='beach'?'19:12':'22:30').waitFor();
+              await tour.selectOption('#sky',{index:4});
+              await tour.selectOption('#screenMode',{index:1});
+              await lcd.locator('#track-title').getByText('Eclipse').waitFor({state:'attached'});
+            }
             await tour.goto(base+'/demo.html?lang=es&holiday=halloween');
             await tour.waitForFunction(()=>document.querySelector('#holiday')?.selectedIndex===3);
             const sky=()=>tour.evaluate(()=>document.querySelector('iframe').contentDocument.querySelector('#ambient-canvas').getContext('2d').getImageData(471,286,1,1).data[0]);
