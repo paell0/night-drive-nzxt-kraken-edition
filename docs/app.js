@@ -215,7 +215,7 @@
   }
 
   function cycleIdlePill() {
-    if (isSpotifyMode) return;
+    if (isSpotifyMode && !highway) return;
     const keys = getAvailablePillKeys();
     if (keys.length <= 1) return;
 
@@ -645,7 +645,7 @@
     currentMode = nextMode;
     isSpotifyMode = nextMode === 'spotify';
     listen(isSpotifyMode);
-    if(isSpotifyMode){activePillKey="liquid";renderIdlePill()}
+    if(isSpotifyMode && !highway){activePillKey="liquid";renderIdlePill()}
     fadeUntil=performance.now()+1550;
 
     document.body.classList.toggle('mode-idle', nextMode === 'idle');
@@ -2354,11 +2354,10 @@ function localMoments(d,day){
   }
   function newEvent(){
     if(evt.laneTarget!==0||bridgeAlpha||secret||arch)return false;
-    if(isSong())return Math.random()<.1 && !bend && landscapeTime(driveTime)<3490 && surprise(segments.length===1||Math.random()<.3?'station':'sign',11);
-    if(currentMode!=='idle')return false;
+    if(currentMode!=='idle'&&!isSong())return false;
     let pick='';
     if(roadEvent())return true;
-    if(driveTime>=nextKm){pick='km';nextKm=driveTime+600}
+    if(!isSong()&&driveTime>=nextKm){pick='km';nextKm=driveTime+600}
     else if(october && Math.random()<(halloween ? .25 : .12))pick='bats';
     else if(!weatherMood.cloudCover && driveTime>=nextSky){
       const night=tint.stars>.6;
@@ -2965,7 +2964,7 @@ function crystal(t){
         if(evt.site===p && (evt.active==='station'||evt.active==='sign'))roadside(p,groundDepth,baseY);
         continue;
       }
-      if(isSong()||mode==="birthday")continue;
+      if(mode==="birthday")continue;
       const prof = palmProfiles[p.profile] || palmProfiles[0];
       const spr = palmSprites[prof.idx];
       if (!spr || !spr.ready || !spr.wire) continue;
