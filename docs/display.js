@@ -56,6 +56,8 @@ for(const el of document.querySelectorAll('.idle-load,.gm-sub'))el.textContent=w
 // Keep the estimate out of saved profiles and URLs.
 const autoWeather=!local&&!preview&&!profile.city&&profile.autoCity;
 let screenTimeZone=profile.city?.tz||null;
+let screenLat=profile.city&&Number.isFinite(profile.city.lat)?profile.city.lat:null;
+let screenSolar=null;
 if(settingsPreview&&!screenTimeZone&&typeof parent.previewTimeZone==='function'){
   parent.previewTimeZone().then(tz=>{
     if(tz&&!screenTimeZone){screenTimeZone=tz;window.dispatchEvent(new Event('nd-tz'))}
@@ -72,6 +74,7 @@ async function estimateCity(){
   if(typeof city!=='string'||!city.trim()||
      ![latitude,longitude].every(v=>typeof v==='number'||(typeof v==='string'&&v.trim())))return null;
   estimate=NightDrive.normalize({city:{name:city,lat:Number(latitude),lon:Number(longitude)}}).city;
+  if(estimate&&Number.isFinite(estimate.lat))screenLat=estimate.lat;
   expires=Date.now()+6*3600000;
   return estimate;
 }
@@ -83,10 +86,18 @@ async function weatherReport(){
   const w=settingsPreview && typeof parent.previewWeather==='function'
     ? await parent.previewWeather(lat,lon)
     : await NightDrive.currentWeather(lat,lon);
+  let tzChanged=false;
   if(w.timezone&&w.timezone!==screenTimeZone){
     screenTimeZone=w.timezone;
-    window.dispatchEvent(new Event('nd-tz'));
+    tzChanged=true;
   }
+  if(Number.isFinite(w.sunrise)&&Number.isFinite(w.sunset)){
+    if(!screenSolar||screenSolar.sunrise!==w.sunrise||screenSolar.sunset!==w.sunset){
+      screenSolar={sunrise:w.sunrise,sunset:w.sunset};
+      tzChanged=true;
+    }
+  }
+  if(tzChanged)window.dispatchEvent(new Event('nd-tz'));
   return {available:true,temp:Math.round(w.temperature_2m),code:w.weather_code,isDay:!!w.is_day,wind:w.wind_speed_10m};
 }
 if(linked)window.addEventListener('storage',event=>{

@@ -61,7 +61,10 @@ const strings = {
     "metric": "°C · km",
     "imperial": "°F · mi",
     "media": "Music & media",
-    "anyPlayer": "Any media player (YouTube, Apple Music…)"
+    "anyPlayer": "Any media player (YouTube, Apple Music…)",
+    "clock": "Clock",
+    "h24": "24-hour",
+    "h12": "12-hour (AM/PM)"
   },
   "es": {
     "language": "Idioma",
@@ -125,7 +128,10 @@ const strings = {
     "metric": "°C · km",
     "imperial": "°F · mi",
     "media": "Música y reproductor",
-    "anyPlayer": "Cualquier reproductor (YouTube, Apple Music…)"
+    "anyPlayer": "Cualquier reproductor (YouTube, Apple Music…)",
+    "clock": "Reloj",
+    "h24": "24 horas",
+    "h12": "12 horas (AM/PM)"
   },
   "fr": {
     "language": "Langue",
@@ -189,7 +195,10 @@ const strings = {
     "metric": "°C · km",
     "imperial": "°F · mi",
     "media": "Musique et lecteur",
-    "anyPlayer": "Tout lecteur multimédia (YouTube, Apple Music…)"
+    "anyPlayer": "Tout lecteur multimédia (YouTube, Apple Music…)",
+    "clock": "Horloge",
+    "h24": "24 heures",
+    "h12": "12 heures (AM/PM)"
   },
   "de": {
     "language": "Sprache",
@@ -253,7 +262,10 @@ const strings = {
     "metric": "°C · km",
     "imperial": "°F · mi",
     "media": "Musik & Medien",
-    "anyPlayer": "Beliebiger Player (YouTube, Apple Music…)"
+    "anyPlayer": "Beliebiger Player (YouTube, Apple Music…)",
+    "clock": "Uhrzeit",
+    "h24": "24 Stunden",
+    "h12": "12 Stunden (AM/PM)"
   },
   "it": {
     "language": "Lingua",
@@ -317,7 +329,10 @@ const strings = {
     "metric": "°C · km",
     "imperial": "°F · mi",
     "media": "Musica e lettore",
-    "anyPlayer": "Qualsiasi lettore (YouTube, Apple Music…)"
+    "anyPlayer": "Qualsiasi lettore (YouTube, Apple Music…)",
+    "clock": "Orologio",
+    "h24": "24 ore",
+    "h12": "12 ore (AM/PM)"
   },
   "pt": {
     "language": "Idioma",
@@ -381,7 +396,10 @@ const strings = {
     "metric": "°C · km",
     "imperial": "°F · mi",
     "media": "Música e leitor",
-    "anyPlayer": "Qualquer leitor (YouTube, Apple Music…)"
+    "anyPlayer": "Qualquer leitor (YouTube, Apple Music…)",
+    "clock": "Relógio",
+    "h24": "24 horas",
+    "h12": "12 horas (AM/PM)"
   },
   "nl": {
     "language": "Taal",
@@ -445,7 +463,10 @@ const strings = {
     "metric": "°C · km",
     "imperial": "°F · mi",
     "media": "Muziek & speler",
-    "anyPlayer": "Elke mediaspeler (YouTube, Apple Music…)"
+    "anyPlayer": "Elke mediaspeler (YouTube, Apple Music…)",
+    "clock": "Klok",
+    "h24": "24 uur",
+    "h12": "12 uur (AM/PM)"
   },
   "pl": {
     "language": "Język",
@@ -509,7 +530,10 @@ const strings = {
     "metric": "°C · km",
     "imperial": "°F · mi",
     "media": "Muzyka i odtwarzacz",
-    "anyPlayer": "Dowolny odtwarzacz (YouTube, Apple Music…)"
+    "anyPlayer": "Dowolny odtwarzacz (YouTube, Apple Music…)",
+    "clock": "Zegar",
+    "h24": "24-godzinny",
+    "h12": "12-godzinny (AM/PM)"
   },
   "ru": {
     "language": "Язык",
@@ -573,7 +597,10 @@ const strings = {
     "metric": "°C · km",
     "imperial": "°F · mi",
     "media": "Музыка и плеер",
-    "anyPlayer": "Любой плеер (YouTube, Apple Music…)"
+    "anyPlayer": "Любой плеер (YouTube, Apple Music…)",
+    "clock": "Часы",
+    "h24": "24 часа",
+    "h12": "12 часов (AM/PM)"
   },
   "zh": {
     "language": "语言",
@@ -637,6 +664,9 @@ const strings = {
     "metric": "°C · km",
     "imperial": "°F · mi",
     "media": "音乐与播放器",
-    "anyPlayer": "支持任意播放器 (YouTube、Apple Music…)"
+    "anyPlayer": "支持任意播放器 (YouTube、Apple Music…)",
+    "clock": "时钟",
+    "h24": "24 小时制",
+    "h12": "12 小时制 (AM/PM)"
   }
 };

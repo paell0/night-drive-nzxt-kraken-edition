@@ -24,7 +24,7 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
         const latitude=new URL(r.request().url()).searchParams.get('latitude');
         forecasts.push(latitude);
         const snow=latitude==='55.75';
-        return r.fulfill({json:{timezone:snow?'Europe/Moscow':'Europe/London',current:{temperature_2m:snow?-5.7:14,weather_code:snow?71:63,is_day:0,wind_speed_10m:5}}});
+        return r.fulfill({json:{timezone:snow?'Europe/Moscow':'Europe/London',current:{temperature_2m:snow?-5.7:14,weather_code:snow?71:63,is_day:0,wind_speed_10m:5},daily:{sunrise:['2026-12-15T08:05'],sunset:['2026-12-15T15:52']}}});
       });
       let lookups=0;
       await context.route('https://get.geojs.io/**',r=>{
@@ -103,6 +103,8 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
       await page.selectOption('#month','2');await page.selectOption('#day','29');
       await page.selectOption('#events','off');
       await page.selectOption('#fps','24');
+      await page.selectOption('#clock','12');
+      await frame.locator('#idle-clock').getByText(/\b(AM|PM)$/).waitFor();
       await frame.locator('#ambient-canvas').evaluate(el=>el.ownerDocument.location.reload());
       await frame.locator('#idle-weather-temp').getByText('14°').waitFor();
       assert.equal(forecasts.length,before+2);
@@ -118,7 +120,7 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
         assert.equal(await page.inputValue('#day'),'29');
         await screen.goto(url);
         await screen.waitForFunction(()=>document.querySelector('#idle-weather-temp').textContent==='14°');
-        assert.deepEqual(await screen.evaluate(()=>[profile.city.name,profile.city.tz,screenTimeZone,profile.birthday]),['London, UK','Europe/London','Europe/London','02-29']);
+        assert.deepEqual(await screen.evaluate(()=>[profile.city.name,profile.city.tz,screenTimeZone,screenSolar?.sunrise,profile.clock,profile.birthday]),['London, UK','Europe/London','Europe/London',8+5/60,'12','02-29']);
         assert.equal(lookups,count);
       }
       await screen.waitForFunction(()=>document.documentElement.lang==='zh'&&window.nzxt?.v1);

@@ -372,12 +372,16 @@
     if (mins === lastRenderedMinute) return;
     lastRenderedMinute = mins;
 
-    const hh = String(now.getHours()).padStart(2, '0');
+    const rawH = now.getHours();
+    const is12 = profile.clock === '12';
+    const hNum = is12 ? (rawH % 12 || 12) : rawH;
+    const hh = is12 ? String(hNum) : String(hNum).padStart(2, '0');
     const mm = String(mins).padStart(2, '0');
-    els.idleClock.textContent = `${hh}:${mm}`;
+    const suffix = is12 ? (rawH >= 12 ? ' PM' : ' AM') : '';
+    els.idleClock.textContent = `${hh}:${mm}${suffix}`;
     els.idleDate.textContent = `${now.toLocaleDateString(locale,{weekday:'short'}).toLocaleUpperCase(locale)} ${now.getDate()}`;
 
-    els.afkHours.textContent = hh;
+    els.afkHours.textContent = String(hNum).padStart(2, '0');
     els.afkMins.textContent = mm;
     els.afkWeekday.textContent = now.toLocaleDateString(locale,{weekday:'long'}).toLocaleUpperCase(locale);
     els.afkDateFull.textContent = now.toLocaleDateString(locale,{day:'numeric',month:'short'}).toLocaleUpperCase(locale);
@@ -1720,10 +1724,29 @@
   }
 
 
+  function solarKeys() {
+    if (demo || typeof screenSolar !== 'object' || !screenSolar) return dayKeys;
+    const sr = screenSolar.sunrise, ss = screenSolar.sunset;
+    const pre = Math.max(.25, sr - 1.5);
+    const morn = Math.min(sr + 1, (sr + ss) / 2 - .5);
+    const dayStart = Math.min(sr + 2.5, (sr + ss) / 2 - .1);
+    const dayEnd = Math.max(ss - 1.8, (sr + ss) / 2 + .1);
+    const post = Math.min(23.75, ss + 1.5);
+    return [
+      [0,0x020107,0x0e0621,0x9864ec,1], [pre,0x020107,0x0e0621,0x9864ec,1],
+      [sr,0x130c28,0x894970,0xffbbd9,.44], [morn,0x201438,0x976492,0xffcee6,.22],
+      [dayStart,0x1a1334,0x73669e,0xeee7ff,.07], [dayEnd,0x1a1334,0x73669e,0xeee7ff,.07],
+      [ss,0x170b2d,0x994969,0xffb982,.35], [post,0x030208,0x130829,0xd8b4fe,1],
+      [24,0x020107,0x0e0621,0x9864ec,1]
+    ];
+  }
+
   function palette(now) {
+    const keys=solarKeys();
     const hour=now.getHours()+now.getMinutes()/60+now.getSeconds()/3600;
-    const i=dayKeys.findIndex(k=>k[0]>hour), a=dayKeys[i-1], b=dayKeys[i];
-    const f=ease((hour-a[0])/(b[0]-a[0]));
+    const i=keys.findIndex(k=>k[0]>hour), a=keys[Math.max(0,i-1)], b=keys[i<0?keys.length-1:i];
+    const span=Math.max(.001,b[0]-a[0]);
+    const f=ease((hour-a[0])/span);
     function blend(n) {
       return [16,8,0].map(shift=>Math.round(((a[n]>>shift)&255)*(1-f)+((b[n]>>shift)&255)*f)).join(',');
     }
@@ -2638,7 +2661,8 @@ function disc(x,y,r){
  // Draw the illuminated limb and the elliptical terminator inside the eclipse.
  const phase=lunarAngle(skyClock());
  const bright=Math.cos(phase);
- ctx.save();ctx.translate(x,y);if(Math.sin(phase)<0)ctx.scale(-1,1);
+ const south=!demo&&typeof screenLat==='number'&&screenLat<0;
+ ctx.save();ctx.translate(x,y);if((Math.sin(phase)<0)!==south)ctx.scale(-1,1);
  ctx.beginPath();ctx.arc(0,0,r,-Math.PI/2,Math.PI/2);
  for(let j=0;j<=96;j++){
    const a=Math.PI/2-j*Math.PI/96;

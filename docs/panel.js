@@ -29,7 +29,7 @@ const km=desktop?desktop.km:Infinity;
 let text,locale,delay,version=0;
 const form=document.querySelector('form');
 const frame=document.querySelector('iframe');
-const selects=['lang','units','events','music','car','fps'];
+const selects=['lang','units','clock','events','music','car','fps'];
 const flags=['cpu','gpu','liquid','cycle','calendar','anyPlayer','audio','apple'];
 const names=key=>text[key]||key.toUpperCase();
 function options(id,values,value){
@@ -61,6 +61,7 @@ function render(){
   $('musicOptions').hidden=!desktop;
   options('lang',[['auto',text.auto],...Object.entries(languages)],draft.lang);
   options('units',[['metric',text.metric],['imperial',text.imperial]],draft.units);
+  options('clock',[['24',text.h24],['12',text.h12]],draft.clock);
   options('fps',[15,20,24,30,45,60].map(f=>[f,f+' FPS']),draft.fps);
   options('events',['off','rare','calm','often'].map(v=>[v,text[v]]),draft.events);
   options('music',['off','road','cover'].map(v=>[v,text[v]]),draft.music);
