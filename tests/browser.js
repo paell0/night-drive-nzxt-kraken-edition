@@ -171,6 +171,11 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
           }
           await tour.selectOption('#screenMode',{index:1});
           await lcd.locator('#track-title').getByText('Eclipse').waitFor({state:'attached'});
+          await tour.selectOption('#eventId',{index:4});
+          assert.equal(await tour.locator('#screenMode').evaluate(el=>el.selectedIndex),1);
+          await lcd.locator('body.mode-spotify.musical').waitFor();
+          await tour.locator('#roads button').nth(3).click();
+          await lcd.locator('body.mode-spotify.musical').waitFor();
           await tour.setViewportSize({width:370,height:820});
           assert(await tour.evaluate(()=>document.body.scrollWidth<=370));
           if(lang==='es'){

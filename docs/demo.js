@@ -38,7 +38,12 @@ const menuKeys=Object.keys(menus);
 function manual(id){
  autoRun=false;
  if(id==='session'||id==='holiday'||id==='eventId'||id==='screenMode'||id==='roads'||id==='sky'){
-   for(const k of ['session','holiday','eventId','screenMode'])if(k!==id)$(k).selectedIndex=0;
+   for(const k of ['session','holiday','eventId','screenMode']){
+     if(k===id)continue;
+     if(k==='screenMode'&&option(k)===1&&['eventId','roads','sky'].includes(id))continue;
+     if(k==='eventId'&&id==='screenMode'&&option(id)===1)continue;
+     $(k).selectedIndex=0;
+   }
    if(id==='eventId'&&option(id)){manualTime=true;if([4,5,7].includes(road))road=0;$('sky').selectedIndex=0;$('hours').value=1330}
    if(id==='eventId'){
     const event=events[option(id)];

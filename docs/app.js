@@ -72,6 +72,7 @@
   let lastArtistText = '';
   let lastPlayingTimestamp = 0;
   let isSpotifyMode = false;
+  let musicTrees=0, firstMusicEvent=false;
   let currentMode = 'idle'; // 'idle' | 'gaming' | 'afk' | 'spotify'
   let spotifyWanted = false;
   let systemIdleSec = 0;
@@ -644,6 +645,7 @@
     if (currentMode === nextMode) return;
     currentMode = nextMode;
     isSpotifyMode = nextMode === 'spotify';
+    firstMusicEvent=isSong();
     listen(isSpotifyMode);
     if(isSpotifyMode && !highway){activePillKey="liquid";renderIdlePill()}
     fadeUntil=performance.now()+1550;
@@ -1033,9 +1035,12 @@
   }
 
   function triggerRandomEvent(force) {
-    if(!force&&newEvent())return;
+    // Use the next scheduled slot, never restart the cooldown on track changes.
+    const arrival=!force && firstMusicEvent;
+    if(arrival)firstMusicEvent=false;
+    else if(!force&&newEvent())return;
     // Unified pool: ~45% varied traffic car (3 overtake + 3 oncoming), ~55% sky/car event
-    const pool = ['traffic_overtake', 'traffic_oncoming', 'nitro', 'lane', 'meteor', 'lightning', 'flare'];
+    const pool = arrival ? ['traffic_overtake','traffic_oncoming'] : ['traffic_overtake', 'traffic_oncoming', 'nitro', 'lane', 'meteor', 'lightning', 'flare'];
     const candidates = pool.filter(p=>p!==evt.lastType && (p!=='lightning'||weatherMood.isStorm) && (p!=='meteor'||(!weatherMood.cloudCover && tint.stars>.3)));
     const pick = force||candidates[Math.floor(Math.random() * candidates.length)];
     evt.lastType = pick;
@@ -1140,7 +1145,7 @@
       }
     }
 
-    if(profile.events==='off'||flock>=0)return;
+    if(profile.events==='off'||flock>=0||(demo&&!isSong()))return;
     evt.nextIn -= dtSec;
     if (evt.nextIn <= 0) {
       triggerRandomEvent();
@@ -2518,6 +2523,7 @@ function localMoments(d,day){
   }
   function direct(dt,clockDt=dt){
     boot+=dt;
+    musicTrees=Math.max(0,Math.min(1,musicTrees+(isSong()?dt:-dt)/1.6));
     if(!ready)return;
     const afk=currentMode==='afk';
     parked=Math.max(0,Math.min(1,parked+(afk?dt/3:-dt/1.65)));
@@ -3166,6 +3172,8 @@ function crystal(t){
 
     if(bridgeAlpha)bridge(t);
     // 7. Holographic Cyber-Grid wireframe palm boulevard (6 profiles, smooth fade-in & smooth off-screen exit)
+    // Keep a sparse roadside layer in music mode without obscuring coastal props or tunnels.
+    const musicPalms=isRoad('palms') ? ease(musicTrees) : 0;
     const roadObjects=palmInstances.slice();
     if(shore>0)shoreline(t,horY,shore,roadObjects);
     const objectDepth=p=>p.coastal?p.depth:Math.max(0,plotPosition(p))**2.05*1.07;
@@ -3194,7 +3202,9 @@ function crystal(t){
       // Smooth fade-in at horizon AND smooth fade-out as it passes off the circular screen (zero pop!)
       const fadeIn = Math.min(1, p.f * 2.8);
       const fadeOut = p.f > 0.96 ? Math.max(0, 1 - (p.f - 0.96) / (PALM_MAX_F - 0.96)) : 1;
-      const alpha = fadeIn * fadeOut * (1-route.tunnel)*(1-route.coast)*(1-route.peaks)*(p.slot%3===0 && isRoad('palms') ? 1 : 1-route.city);
+      const normal=(1-route.peaks)*(p.slot%3===0 && isRoad('palms') ? 1 : 1-route.city);
+      const trees=Math.max(normal,p.slot%3===2 ? 0 : musicPalms*.9);
+      const alpha=fadeIn*fadeOut*(1-route.tunnel)*(1-route.coast)*trees;
       if (alpha <= 0.01) continue;
 
       ctx.save();
@@ -3707,10 +3717,7 @@ function crystal(t){
 
     sessionStep(dtSec);
     gantryClearance();
-    if(demo){
-      evt.nextIn=999;
-      if(jump)driveTime=jump.from+jump.length*ease((ts-jump.at)/8000);
-    }
+    if(jump)driveTime=jump.from+jump.length*ease((ts-jump.at)/8000);
     direct(dtSec,jump?0:clockDt);
     els.spotifyBackdrop.classList.toggle('ending',finale>.1);
     if (!isSpotifyMode || highway || ts<fadeUntil || shutdownTime) {
@@ -3809,7 +3816,7 @@ window.showScene=({time,road,id,m,s,c,holiday,vehicle})=>{
  ready=true;boot=s===1?0:s===3?4.6:120;resumed=s===3;parked=0;
  displayUpdate({closing:s===4,car:{id:NightDrive.vehicles[vehicle].id,src:NightDrive.vehicles[vehicle].src}});
  if(s===4)delayId=setTimeout(()=>displayUpdate({closing:false}),3600);
- trafficCars.length=0;Object.assign(evt,{active:null,site:null,t:0,nextIn:999,laneTarget:0,lanePos:0,laneVel:0,blinkSide:0,speedBoost:0});
+ trafficCars.length=0;Object.assign(evt,{active:null,site:null,t:0,nextIn:m===1&&!id?12:Infinity,laneTarget:0,lanePos:0,laneVel:0,blinkSide:0,speedBoost:0});
  for(const p of palmInstances)p.roadside=false;
  calendar=['','winter','winter','halloween','year','birthday','anniv','october'][holiday];
  halloween=holiday===3;october=halloween||holiday===7;
@@ -3817,6 +3824,7 @@ window.showScene=({time,road,id,m,s,c,holiday,vehicle})=>{
  special=s===2?'welcome':holiday>=4&&holiday<=6?calendar:'';specialTime=0;
  lastRenderedMinute=-1;updateClock(d);tint=palette(d);lastTint=Date.now();
  demoWeather={available:true,code:[0,2,1,45,63,95,73,0][c],wind:c===2?65:10,isDay:hr>=7&&hr<20,temp:[21,17,18,8,12,14,-2,16][c]};pollWeather();
+ firstMusicEvent=m===1&&!id;
  highway=m!==2;scope.classList.toggle('musical',highway);
  const song=m>=1&&m<=3;
  applyNowPlaying({playing:song,isLocked:m===5,idleSec:0,title:song?(m===2?'Mar de cristal':'Eclipse'):'',artist:m===2?'Mar Polar':'Luna Norte',positionSec:m===3?208:53,durationSec:214,coverUrl:covers[m===2?2:1]},true);
