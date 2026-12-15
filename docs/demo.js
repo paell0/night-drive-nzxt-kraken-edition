@@ -37,6 +37,10 @@ const tour=[[0,Number($('hours').value),0,1],[0,1150,0,20],[1,1150,5],[5,395],[2
 const menuKeys=Object.keys(menus);
 function manual(id){
  autoRun=false;
+ if(id==='screenMode'&&$('screen').contentWindow.toggleRoadMusic?.(option(id))){
+   statusLine(id);
+   return;
+ }
  if(id==='session'||id==='holiday'||id==='eventId'||id==='screenMode'||id==='roads'||id==='sky'){
    for(const k of ['session','holiday','eventId','screenMode']){
      if(k===id)continue;

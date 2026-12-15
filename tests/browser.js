@@ -174,6 +174,12 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
           await tour.selectOption('#eventId',{index:4});
           assert.equal(await tour.locator('#screenMode').evaluate(el=>el.selectedIndex),1);
           await lcd.locator('body.mode-spotify.musical').waitFor();
+          // Music must not reset the selected encounter when toggled.
+          for(const index of [0,1]){
+            await tour.selectOption('#screenMode',{index});
+            assert.equal(await tour.locator('#eventId').evaluate(el=>el.selectedIndex),4);
+            await lcd.locator(index?'body.mode-spotify':'body.mode-idle').waitFor();
+          }
           await tour.locator('#roads button').nth(3).click();
           await lcd.locator('body.mode-spotify.musical').waitFor();
           await tour.setViewportSize({width:370,height:820});

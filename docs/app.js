@@ -72,7 +72,6 @@
   let lastArtistText = '';
   let lastPlayingTimestamp = 0;
   let isSpotifyMode = false;
-  let musicTrees=0, firstMusicEvent=false;
   let currentMode = 'idle'; // 'idle' | 'gaming' | 'afk' | 'spotify'
   let spotifyWanted = false;
   let systemIdleSec = 0;
@@ -645,7 +644,6 @@
     if (currentMode === nextMode) return;
     currentMode = nextMode;
     isSpotifyMode = nextMode === 'spotify';
-    firstMusicEvent=isSong();
     listen(isSpotifyMode);
     if(isSpotifyMode && !highway){activePillKey="liquid";renderIdlePill()}
     fadeUntil=performance.now()+1550;
@@ -1035,12 +1033,9 @@
   }
 
   function triggerRandomEvent(force) {
-    // Use the next scheduled slot, never restart the cooldown on track changes.
-    const arrival=!force && firstMusicEvent;
-    if(arrival)firstMusicEvent=false;
-    else if(!force&&newEvent())return;
+    if(!force&&newEvent())return;
     // Unified pool: ~45% varied traffic car (3 overtake + 3 oncoming), ~55% sky/car event
-    const pool = arrival ? ['traffic_overtake','traffic_oncoming'] : ['traffic_overtake', 'traffic_oncoming', 'nitro', 'lane', 'meteor', 'lightning', 'flare'];
+    const pool = ['traffic_overtake', 'traffic_oncoming', 'nitro', 'lane', 'meteor', 'lightning', 'flare'];
     const candidates = pool.filter(p=>p!==evt.lastType && (p!=='lightning'||weatherMood.isStorm) && (p!=='meteor'||(!weatherMood.cloudCover && tint.stars>.3)));
     const pick = force||candidates[Math.floor(Math.random() * candidates.length)];
     evt.lastType = pick;
@@ -1145,7 +1140,7 @@
       }
     }
 
-    if(profile.events==='off'||flock>=0||(demo&&!isSong()))return;
+    if(profile.events==='off'||flock>=0)return;
     evt.nextIn -= dtSec;
     if (evt.nextIn <= 0) {
       triggerRandomEvent();
@@ -2426,10 +2421,10 @@ function localMoments(d,day){
   if(trip.greetingDay===day || trip.specialDay===day)greetingPending=false;
   const min=d.getHours()*60+d.getMinutes(),stamp=day*10000+min;
   const wish=(min===671||min===1342) && trip.starMinute!==stamp;
-  if(profile.events!=="off" && wish && (currentMode==='idle'||isSong()) && boot>5 && !special && !evt.active && !trafficCars.length && !parked && driveTime-quietSince>=25){
+  if(profile.events!=="off" && wish && driving() && boot>5 && !special && !evt.active && !trafficCars.length && !parked && driveTime-quietSince>=25){
     trip.starMinute=stamp;surprise('wish',5);checkpoint();
   }
-  if(boot>4.5 && trip.greetingDay!==day && greetingPending && !['birthday','anniv','year'].includes(calendar) && currentMode==='idle' && !evt.active && !trafficCars.length && !special && !parked){
+  if(boot>4.5 && trip.greetingDay!==day && greetingPending && !['birthday','anniv','year'].includes(calendar) && driving() && !evt.active && !trafficCars.length && !special && !parked){
     trip.greetingDay=day;greetingPending=false;
     special='welcome';specialTime=0;checkpoint();
   }
@@ -2474,6 +2469,8 @@ function localMoments(d,day){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint()});
 
   let smoothLoad=0, prevLoad=0, brakeGlow=0;
+  // Playback is a display overlay on the same journey.
+  function driving(){return currentMode==='idle'||isSong()}
   function isSong(){return highway && isSpotifyMode}
   function beat(){return Math.min(1,(levels[0]*.5+levels[1]*.32+levels[2]*.18)/68)}
   function speed(){
@@ -2511,7 +2508,7 @@ function localMoments(d,day){
     festive=profile.calendar&&(key>=1201 || key<=106);
     christmas=festive&&(key===1224 || key===1225);
     kings=festive&&(key===105 || key===106);
-    const eligible=currentMode==='idle'||(isSong()&&calendar==='year');
+    const eligible=driving();
     if(calendar==='year' && trip.specialDay!==day && eligible){
       evt.active=null;trafficCars.length=0;evt.speedBoost=0;evt.blinkSide=0;
     }
@@ -2523,7 +2520,6 @@ function localMoments(d,day){
   }
   function direct(dt,clockDt=dt){
     boot+=dt;
-    musicTrees=Math.max(0,Math.min(1,musicTrees+(isSong()?dt:-dt)/1.6));
     if(!ready)return;
     const afk=currentMode==='afk';
     parked=Math.max(0,Math.min(1,parked+(afk?dt/3:-dt/1.65)));
@@ -2566,15 +2562,15 @@ function localMoments(d,day){
       secret?'secret':bridgeAlpha?'bridge':arch?'tunnel':calendar==='winter'?'winter':'');
     elapsed=mode==='boot'?boot:special?specialTime:evt.t;
     const idle=scope.querySelector('.ui-idle');
-    if(boot<4.5 && currentMode==='idle')idle.style.opacity=String(ease((boot-3)/1.4));
+    if(boot<4.5 && driving())idle.style.opacity=String(ease((boot-3)/1.4));
     else if(idle.style.opacity)idle.style.opacity='';
   }
   function newEvent(){
     if(evt.laneTarget!==0||bridgeAlpha||secret||arch)return false;
-    if(currentMode!=='idle'&&!isSong())return false;
+    if(!driving())return false;
     let pick='';
     if(roadEvent())return true;
-    if(!isSong()&&driveTime>=nextKm){pick='km';nextKm=driveTime+600}
+    if(driveTime>=nextKm){pick='km';nextKm=driveTime+600}
     else if(october && Math.random()<(halloween ? .25 : .12))pick='bats';
     else if(!weatherMood.cloudCover && driveTime>=nextSky){
       const night=tint.stars>.6;
@@ -2587,7 +2583,7 @@ function localMoments(d,day){
   }
   function labels(){
     let title='',sub='',opacity=1;
-    if(currentMode==='idle'&&!parked){
+    if(driving()&&!parked){
       const km=n=>formatDist(n,2);
       if(special){
         opacity=ease(specialTime/1.5)*ease((14-specialTime)/2);
@@ -2609,6 +2605,8 @@ function localMoments(d,day){
     if(heading.textContent!==title)heading.textContent=title;
     if(subtitle.textContent!==sub)subtitle.textContent=sub;
     caption.style.opacity=title?String(opacity):'0';
+    // Give journey captions the title area while they are visible.
+    songTitle.style.visibility=isSong()&&title&&opacity>0?'hidden':'';
   }
 
 
@@ -2910,7 +2908,7 @@ function finishing(t){
    }
   }
  }
- if(mode==='boot' && currentMode==='idle'){
+ if(mode==='boot' && driving()){
   ctx.fillStyle='rgba(3,1,7,'+(1-ease((elapsed-1.6)/2.4))+')';ctx.fillRect(0,0,640,640);
   scope.querySelector(".ui-idle").style.opacity=String(ease((elapsed-3)/1.4));ctx.globalAlpha=ease(elapsed/.55)*(1-ease((elapsed-1.4)/2.1));
   for(const s of [-1,1]){line(320+s*12,411,320+s*27,411,'#f77aff',2.4);aura(320+s*19,411,19,'#eb57ff99')}
@@ -3172,8 +3170,6 @@ function crystal(t){
 
     if(bridgeAlpha)bridge(t);
     // 7. Holographic Cyber-Grid wireframe palm boulevard (6 profiles, smooth fade-in & smooth off-screen exit)
-    // Keep a sparse roadside layer in music mode without obscuring coastal props or tunnels.
-    const musicPalms=isRoad('palms') ? ease(musicTrees) : 0;
     const roadObjects=palmInstances.slice();
     if(shore>0)shoreline(t,horY,shore,roadObjects);
     const objectDepth=p=>p.coastal?p.depth:Math.max(0,plotPosition(p))**2.05*1.07;
@@ -3202,9 +3198,7 @@ function crystal(t){
       // Smooth fade-in at horizon AND smooth fade-out as it passes off the circular screen (zero pop!)
       const fadeIn = Math.min(1, p.f * 2.8);
       const fadeOut = p.f > 0.96 ? Math.max(0, 1 - (p.f - 0.96) / (PALM_MAX_F - 0.96)) : 1;
-      const normal=(1-route.peaks)*(p.slot%3===0 && isRoad('palms') ? 1 : 1-route.city);
-      const trees=Math.max(normal,p.slot%3===2 ? 0 : musicPalms*.9);
-      const alpha=fadeIn*fadeOut*(1-route.tunnel)*(1-route.coast)*trees;
+      const alpha = fadeIn * fadeOut * (1-route.tunnel)*(1-route.coast)*(1-route.peaks)*(p.slot%3===0 && isRoad('palms') ? 1 : 1-route.city);
       if (alpha <= 0.01) continue;
 
       ctx.save();
@@ -3802,9 +3796,20 @@ function readings(){
  handleMonitoringData(m===6?{}:{cpus:[{temperature:(hot?82:46)+wave,load:hot?.87:.21}],gpus:[{name:'GPU',temperature:(m===4?76:41)+wave,load:m===4?.94:.25}],kraken:{liquidTemperature:hot?38:31,pumpSpeed:2170},ram:{inUse:11,totalSize:32}});
  isGamingActive=m===4;evaluateActiveMode();
 }
+function setDemoMedia(m){
+ demoMode=m;
+ highway=m!==2;scope.classList.toggle('musical',highway);
+ const song=m>=1&&m<=3;
+ applyNowPlaying({playing:song,isLocked:m===5,idleSec:0,title:song?(m===2?'Mar de cristal':'Eclipse'):'',artist:m===2?'Mar Polar':'Luna Norte',positionSec:m===3?208:53,durationSec:214,coverUrl:covers[m===2?2:1]},true);
+ readings();
+}
+window.toggleRoadMusic=m=>{
+ if(demoMode>1||m>1)return false;
+ setDemoMedia(m);
+ return true;
+};
 window.showScene=({time,road,id,m,s,c,holiday,vehicle})=>{
  clearTimeout(delayId);
- demoMode=m;
  demoTime=time-Date.now()%60000;
  const d=new Date(time),hr=d.getHours();
  driveTime=[470,1410,2250,3290,3550,1810,1210,2400,2070][road];
@@ -3816,7 +3821,7 @@ window.showScene=({time,road,id,m,s,c,holiday,vehicle})=>{
  ready=true;boot=s===1?0:s===3?4.6:120;resumed=s===3;parked=0;
  displayUpdate({closing:s===4,car:{id:NightDrive.vehicles[vehicle].id,src:NightDrive.vehicles[vehicle].src}});
  if(s===4)delayId=setTimeout(()=>displayUpdate({closing:false}),3600);
- trafficCars.length=0;Object.assign(evt,{active:null,site:null,t:0,nextIn:m===1&&!id?12:Infinity,laneTarget:0,lanePos:0,laneVel:0,blinkSide:0,speedBoost:0});
+ trafficCars.length=0;Object.assign(evt,{active:null,site:null,t:0,nextIn:id?Infinity:18,laneTarget:0,lanePos:0,laneVel:0,blinkSide:0,speedBoost:0});
  for(const p of palmInstances)p.roadside=false;
  calendar=['','winter','winter','halloween','year','birthday','anniv','october'][holiday];
  halloween=holiday===3;october=halloween||holiday===7;
@@ -3824,11 +3829,7 @@ window.showScene=({time,road,id,m,s,c,holiday,vehicle})=>{
  special=s===2?'welcome':holiday>=4&&holiday<=6?calendar:'';specialTime=0;
  lastRenderedMinute=-1;updateClock(d);tint=palette(d);lastTint=Date.now();
  demoWeather={available:true,code:[0,2,1,45,63,95,73,0][c],wind:c===2?65:10,isDay:hr>=7&&hr<20,temp:[21,17,18,8,12,14,-2,16][c]};pollWeather();
- firstMusicEvent=m===1&&!id;
- highway=m!==2;scope.classList.toggle('musical',highway);
- const song=m>=1&&m<=3;
- applyNowPlaying({playing:song,isLocked:m===5,idleSec:0,title:song?(m===2?'Mar de cristal':'Eclipse'):'',artist:m===2?'Mar Polar':'Luna Norte',positionSec:m===3?208:53,durationSec:214,coverUrl:covers[m===2?2:1]},true);
- readings();
+ setDemoMedia(m);
  if(m===3&&s!==4)delayId=setTimeout(()=>applyNowPlaying({playing:false},true),6100);
  if(id==='sign'||id==='station'){
    surprise(id,15);evt.site.f=id==='sign'?.33:.31;evt.site.roadside=true;
