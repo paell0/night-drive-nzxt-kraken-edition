@@ -55,10 +55,10 @@ for(const el of document.querySelectorAll('.sp-label,.gm-mini-lbl,.idle-label'))
 for(const el of document.querySelectorAll('.idle-load,.gm-sub'))el.textContent=words.load+' --%';
 // Keep the estimate out of saved profiles and URLs.
 const autoWeather=!local&&!preview&&!profile.city&&profile.autoCity;
-let screenTimeZone=null;
-if(settingsPreview&&typeof parent.previewTimeZone==='function'){
+let screenTimeZone=profile.city?.tz||null;
+if(settingsPreview&&!screenTimeZone&&typeof parent.previewTimeZone==='function'){
   parent.previewTimeZone().then(tz=>{
-    if(tz){screenTimeZone=tz;window.dispatchEvent(new Event('nd-tz'))}
+    if(tz&&!screenTimeZone){screenTimeZone=tz;window.dispatchEvent(new Event('nd-tz'))}
   }).catch(()=>{});
 }
 let estimate=null,expires=0;
@@ -83,6 +83,10 @@ async function weatherReport(){
   const w=settingsPreview && typeof parent.previewWeather==='function'
     ? await parent.previewWeather(lat,lon)
     : await NightDrive.currentWeather(lat,lon);
+  if(w.timezone&&w.timezone!==screenTimeZone){
+    screenTimeZone=w.timezone;
+    window.dispatchEvent(new Event('nd-tz'));
+  }
   return {available:true,temp:Math.round(w.temperature_2m),code:w.weather_code,isDay:!!w.is_day,wind:w.wind_speed_10m};
 }
 if(linked)window.addEventListener('storage',event=>{

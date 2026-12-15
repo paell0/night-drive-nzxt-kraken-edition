@@ -27,8 +27,10 @@ const NightDrive = (() => {
       if(m>=1&&m<=12&&d>=1&&d<=new Date(2000,m,0).getDate())out.birthday=c.birthday;
     }
     const p=c.city;
-    if(p&&typeof p.name==='string'&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180)
-      out.city={name:p.name.slice(0,90),lat:+p.lat.toFixed(2),lon:+p.lon.toFixed(2)};
+    if(p&&typeof p.name==='string'&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180){
+      const tz=validTimeZone(p.tz);
+      out.city={name:p.name.slice(0,90),lat:+p.lat.toFixed(2),lon:+p.lon.toFixed(2),...(tz?{tz}:{})};
+    }
     return out;
   }
   function language(c){
@@ -50,14 +52,22 @@ const NightDrive = (() => {
   function write(key,data){
     try{localStorage.setItem('night-drive:'+key,JSON.stringify(data));return true}catch{return false}
   }
+  function validTimeZone(tz){
+    if(typeof tz!=='string')return null;
+    const clean=tz.trim();
+    if(!clean||clean.length>64)return null;
+    try{new Intl.DateTimeFormat('en-US',{timeZone:clean}).format(new Date());return clean}catch{return null}
+  }
   async function currentWeather(lat,lon){
     const url=new URL('https://api.open-meteo.com/v1/forecast');
-    url.search=new URLSearchParams({latitude:lat,longitude:lon,current:'temperature_2m,weather_code,is_day,wind_speed_10m'});
+    url.search=new URLSearchParams({latitude:lat,longitude:lon,timezone:'auto',current:'temperature_2m,weather_code,is_day,wind_speed_10m'});
     const response=await fetch(url,{referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)});
     if(!response.ok)throw Error('Weather unavailable');
-    const w=(await response.json()).current;
+    const data=await response.json();
+    const w=data.current;
     if(!Number.isFinite(w?.temperature_2m)||!Number.isInteger(w.weather_code))throw Error('Incomplete weather data');
-    return w;
+    const timezone=validTimeZone(data.timezone);
+    return timezone?{...w,timezone}:w;
   }
   let tzPromise=null,tzExpires=0;
   function ipTimeZone(){
@@ -92,6 +102,6 @@ const NightDrive = (() => {
       return new Date(p.year,p.month-1,p.day,p.hour,p.minute,p.second,now.getMilliseconds());
     }catch{return now}
   }
-  return {languages,vehicles,roads,defaults,normalize,language,encode,decode,read,write,currentWeather,ipTimeZone,zonedDate};
+  return {languages,vehicles,roads,defaults,normalize,language,encode,decode,read,write,currentWeather,validTimeZone,ipTimeZone,zonedDate};
 })();
 if(typeof module!=='undefined')module.exports=NightDrive;

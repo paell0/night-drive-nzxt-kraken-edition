@@ -18,13 +18,13 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
       context.setDefaultTimeout(5000);
       context.on('page',p=>p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack.slice(0,350))}));
       if(web)await context.route('**/platform.js',r=>r.fulfill({path:path.resolve('docs/platform.js')}));
-      await context.route('https://geocoding-api.open-meteo.com/**',r=>r.fulfill({json:{results:[{name:'London',country:'UK',latitude:51.51,longitude:-.12}]}}));
+      await context.route('https://geocoding-api.open-meteo.com/**',r=>r.fulfill({json:{results:[{name:'London',country:'UK',latitude:51.51,longitude:-.12,timezone:'Europe/London'}]}}));
       const forecasts=[];
       await context.route('https://api.open-meteo.com/**',r=>{
         const latitude=new URL(r.request().url()).searchParams.get('latitude');
         forecasts.push(latitude);
         const snow=latitude==='55.75';
-        return r.fulfill({json:{current:{temperature_2m:snow?-5.7:14,weather_code:snow?71:63,is_day:0,wind_speed_10m:5}}});
+        return r.fulfill({json:{timezone:snow?'Europe/Moscow':'Europe/London',current:{temperature_2m:snow?-5.7:14,weather_code:snow?71:63,is_day:0,wind_speed_10m:5}}});
       });
       let lookups=0;
       await context.route('https://get.geojs.io/**',r=>{
@@ -91,7 +91,7 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
       await page.locator('#gpu').uncheck();
       const before=forecasts.length;
       const ipBefore=lookups;
-      await page.route('https://geocoding-api.open-meteo.com/**',r=>r.fulfill({json:{results:[{name:'Moscow',latitude:55.75,longitude:37.62}]}}));
+      await page.route('https://geocoding-api.open-meteo.com/**',r=>r.fulfill({json:{results:[{name:'Moscow',latitude:55.75,longitude:37.62,timezone:'Europe/Moscow'}]}}));
       await page.fill('#query','Moscow');await page.click('#find');await page.click('#results button');
       await frame.locator('#idle-weather-temp').getByText('-6°').waitFor();
       assert.equal(await frame.locator('#idle-weather-icon svg path').getAttribute('d').then(d=>d.startsWith('M12 2v20')),true);
@@ -118,7 +118,7 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
         assert.equal(await page.inputValue('#day'),'29');
         await screen.goto(url);
         await screen.waitForFunction(()=>document.querySelector('#idle-weather-temp').textContent==='14°');
-        assert.deepEqual(await screen.evaluate(()=>[profile.city.name,profile.birthday]),['London, UK','02-29']);
+        assert.deepEqual(await screen.evaluate(()=>[profile.city.name,profile.city.tz,screenTimeZone,profile.birthday]),['London, UK','Europe/London','Europe/London','02-29']);
         assert.equal(lookups,count);
       }
       await screen.waitForFunction(()=>document.documentElement.lang==='zh'&&window.nzxt?.v1);

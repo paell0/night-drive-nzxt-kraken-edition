@@ -21,6 +21,7 @@ function previewWeather(lat,lon){
   return forecast.request;
 }
 function previewTimeZone(){
+  if(draft.city)return Promise.resolve(draft.city.tz||null);
   return draft.autoCity?NightDrive.ipTimeZone():Promise.resolve(null);
 }
 window.previewTimeZone=previewTimeZone;
@@ -142,7 +143,7 @@ $('find').onclick=async()=>{
       const button=document.createElement('button');button.type='button';
       button.textContent=[place.name,place.admin1,place.country].filter(Boolean).join(', ');
       button.onclick=()=>{
-        draft.city=normalize({city:{name:button.textContent,lat:place.latitude,lon:place.longitude}}).city;
+        draft.city=normalize({city:{name:button.textContent,lat:place.latitude,lon:place.longitude,tz:place.timezone}}).city;
         $('results').replaceChildren();$('query').value='';syncAddress();refresh();
       };
       $('results').append(button);
