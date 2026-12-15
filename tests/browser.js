@@ -29,7 +29,7 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
       let lookups=0;
       await context.route('https://get.geojs.io/**',r=>{
         lookups++;
-        return r.fulfill({json:{city:'Paris',latitude:'48.8566',longitude:'2.3522'}});
+        return r.fulfill({json:{city:'Paris',latitude:'48.8566',longitude:'2.3522',timezone:'Europe/Paris'}});
       });
       const page=await context.newPage();
       await page.goto(base+'/');
@@ -48,7 +48,7 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
         await frame.locator('#idle-pill-label').getByText('PUMP',{exact:true}).waitFor({timeout:7500});
         assert.deepEqual(await dock.boundingBox(),size);
         assert.equal(await frame.locator('#idle-cpu').innerText(),'47');
-        assert.equal(lookups,0);
+        assert.equal(lookups,1);
         const lcd=await context.newPage();
         const calls=[];
         lcd.on('request',req=>calls.push(req.url()));
@@ -59,7 +59,7 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
         await lcd.waitForFunction(()=>document.querySelector('#idle-cpu')?.textContent==='42');
         assert.deepEqual(await lcd.evaluate(()=>['cpu','gpu','pill-val'].map(id=>document.getElementById('idle-'+id).textContent)),['42','50','29°']);
         await lcd.waitForFunction(()=>document.querySelector('#idle-weather-temp').textContent==='14°');
-        assert.equal(lookups,1);
+        assert.equal(lookups,2);
         assert(calls.some(url=>url.includes('latitude=48.86&longitude=2.35')));
         calls.length=0;
         await page.uncheck('#autoCity');
@@ -67,7 +67,7 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
         await page.click('#save');
         await lcd.waitForFunction(()=>document.documentElement.lang==='de'&&document.querySelector('#ambient-canvas'));
         assert(!calls.some(url=>url.includes('/api/')||url.startsWith('https://')));
-        assert.equal(lookups,1);
+        assert.equal(lookups,2);
         await lcd.close();
         await page.check('#autoCity');
       }
@@ -187,7 +187,7 @@ const child=fork(path.join(root,'server.js'),[],{env:{...process.env,PORT:port,N
             assert(await sky()<100);
           }
         }
-        assert(!calls.some(url=>url.includes('/api/')||url.startsWith('https://')));
+        assert(!calls.some(url=>url.includes('/api/')||(url.startsWith('https://')&&!url.startsWith('https://get.geojs.io/v1/ip/geo.json'))));
         await tour.close();
       }
       await context.close();

@@ -59,6 +59,39 @@ const NightDrive = (() => {
     if(!Number.isFinite(w?.temperature_2m)||!Number.isInteger(w.weather_code))throw Error('Incomplete weather data');
     return w;
   }
-  return {languages,vehicles,roads,defaults,normalize,language,encode,decode,read,write,currentWeather};
+  let tzPromise=null,tzExpires=0;
+  function ipTimeZone(){
+    if(tzPromise&&Date.now()<tzExpires)return tzPromise;
+    try{
+      const saved=JSON.parse(sessionStorage.getItem('night-drive:iptz')||'null');
+      if(saved&&typeof saved.tz==='string'&&Date.now()<saved.exp){
+        tzExpires=saved.exp;
+        tzPromise=Promise.resolve(saved.tz);
+        return tzPromise;
+      }
+    }catch{}
+    tzExpires=Date.now()+6*3600000;
+    tzPromise=fetch('https://get.geojs.io/v1/ip/geo.json',{
+      credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(5000)
+    }).then(r=>r.ok?r.json():null).then(d=>{
+      const tz=typeof d?.timezone==='string'?d.timezone.trim():'';
+      if(!tz)return null;
+      new Intl.DateTimeFormat('en-US',{timeZone:tz}).format(new Date());
+      try{sessionStorage.setItem('night-drive:iptz',JSON.stringify({tz,exp:tzExpires}))}catch{}
+      return tz;
+    }).catch(()=>null);
+    return tzPromise;
+  }
+  function zonedDate(tz,now=new Date()){
+    if(!tz)return now;
+    try{
+      const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{
+        timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',
+        hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'
+      }).formatToParts(now).map(x=>[x.type,Number(x.value)]));
+      return new Date(p.year,p.month-1,p.day,p.hour,p.minute,p.second,now.getMilliseconds());
+    }catch{return now}
+  }
+  return {languages,vehicles,roads,defaults,normalize,language,encode,decode,read,write,currentWeather,ipTimeZone,zonedDate};
 })();
 if(typeof module!=='undefined')module.exports=NightDrive;

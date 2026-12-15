@@ -20,6 +20,10 @@ function previewWeather(lat,lon){
   }
   return forecast.request;
 }
+function previewTimeZone(){
+  return draft.autoCity?NightDrive.ipTimeZone():Promise.resolve(null);
+}
+window.previewTimeZone=previewTimeZone;
 const km=desktop?desktop.km:Infinity;
 let text,locale,delay,version=0;
 const form=document.querySelector('form');

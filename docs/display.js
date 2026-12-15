@@ -55,6 +55,12 @@ for(const el of document.querySelectorAll('.sp-label,.gm-mini-lbl,.idle-label'))
 for(const el of document.querySelectorAll('.idle-load,.gm-sub'))el.textContent=words.load+' --%';
 // Keep the estimate out of saved profiles and URLs.
 const autoWeather=!local&&!preview&&!profile.city&&profile.autoCity;
+let screenTimeZone=null;
+if(settingsPreview&&typeof parent.previewTimeZone==='function'){
+  parent.previewTimeZone().then(tz=>{
+    if(tz){screenTimeZone=tz;window.dispatchEvent(new Event('nd-tz'))}
+  }).catch(()=>{});
+}
 let estimate=null,expires=0;
 async function estimateCity(){
   if(estimate&&Date.now()<expires)return estimate;

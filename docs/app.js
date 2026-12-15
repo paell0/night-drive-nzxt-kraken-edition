@@ -2,7 +2,7 @@
   'use strict';
 
   let demoTime=0,demoWeather=null,jump=null;
-  const screenDate=()=>demo&&demoTime?new Date(demoTime+Date.now()%60000):new Date();
+  const screenDate=()=>demo&&demoTime?new Date(demoTime+Date.now()%60000):(typeof screenTimeZone==='string'&&screenTimeZone?NightDrive.zonedDate(screenTimeZone):new Date());
   const els = {
     idleDate: document.getElementById('idle-date'),
     idleClock: document.getElementById('idle-clock'),
@@ -382,8 +382,14 @@
     els.afkWeekday.textContent = now.toLocaleDateString(locale,{weekday:'long'}).toLocaleUpperCase(locale);
     els.afkDateFull.textContent = now.toLocaleDateString(locale,{day:'numeric',month:'short'}).toLocaleUpperCase(locale);
   }
-  updateClock();
+  updateClock(screenDate());
   setInterval(() => updateClock(screenDate()), 1000);
+  window.addEventListener('nd-tz', () => {
+    const d = screenDate();
+    lastRenderedMinute = -1;
+    updateClock(d);
+    if (typeof palette === 'function') { tint = palette(d); lastTint = Date.now(); }
+  });
 
   function getWeatherSvg(code, isDay) {
     if (code === 0 || code === 1) {

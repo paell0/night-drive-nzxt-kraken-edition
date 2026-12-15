@@ -14,10 +14,14 @@ const menus={
  eventId:['Eventos|Events','Sin evento|None','Pórtico|Road sign','Gasolinera|Gas station','Nitro','Adelantamiento|Overtaking','De frente|Oncoming','Cambio de carril|Lane change','Aurora','Estrellas fugaces|Meteors','Avión|Plane','Satélite|Satellite','Cometa|Comet','OVNI|UFO','Luciérnagas|Fireflies','Deseo|Wish','Destello|Flare','Kilometraje|Mileage','Eclipse total|Total eclipse','Bandada|Birds','Banco de niebla|Mountain mist','Llegada a la ciudad|City approach','Salida del túnel|Tunnel exit'],
  holiday:['Calendario|Calendar','Día normal|Normal day','Navidad|Christmas','Reyes|Three Kings','Halloween · 31 oct|Halloween · Oct 31','Año Nuevo|New Year','Cumpleaños|Birthday','Aniversario|Anniversary','Octubre · Adornos|October · Decorations'],
  session:['Sesión|Session','En marcha|Driving','Arranque|Startup','Bienvenida|Welcome','Reanudar|Resume','Apagado|Shutdown']};
-let road=0,seq=0,autoRun=!matchMedia('(prefers-reduced-motion: reduce)').matches,epoch=0;
+let road=0,seq=0,autoRun=!matchMedia('(prefers-reduced-motion: reduce)').matches,epoch=0,manualTime=false;
+const nowLocal=new Date();
+let baseYear=nowLocal.getFullYear(),baseMonth=nowLocal.getMonth();
+$('day').value=nowLocal.getDate();
+$('hours').value=nowLocal.getHours()*60+nowLocal.getMinutes();
 const events=['','sign','station','nitro','traffic_overtake','traffic_oncoming','lane','aurora','meteor','plane','sat','comet','ufo','fireflies','wish','flare','km','total','flock','mist','arrival','exit'];
 function option(id){return $(id).selectedIndex}
-function demoDate(){const d=new Date(2026,6,Number($('day').value));d.setHours(0,Number($('hours').value),0,Date.now()%60000);return d}
+function demoDate(){const d=new Date(baseYear,baseMonth,Number($('day').value));d.setHours(0,Number($('hours').value),0,Date.now()%60000);return d}
 $('coffee').textContent=tx('Invítame a un café|Buy me a coffee');
 $('settings').textContent=tx('Configurar mi Kraken →|Configure my Kraken →');
 $('language').href=en?'?lang=es':'?lang=en';
@@ -29,13 +33,13 @@ function renderScene(){
  $('screen').contentWindow.showScene?.({time:+d,road,id:events[option('eventId')],m:option('screenMode'),s:option('session'),c:option('sky'),holiday:option('holiday'),vehicle:option('vehicle')});
 }
 // Road, time, weather, event, display, holiday, session, car
-const tour=[[0,1330,0,1],[0,1150,0,20],[1,1150,5],[5,395],[2,1260,7,0,1,0,0,1],[3,1360,0,7],[4,1230,0,21],[6,1120,0,3,0,0,0,2],[0,1310,0,2],[1,1300,0,0,2],[7,1350],[0,1290,6,0,0,1],[2,1190,0,0,5],[0,445,0,0,0,0,1]];
+const tour=[[0,Number($('hours').value),0,1],[0,1150,0,20],[1,1150,5],[5,395],[2,1260,7,0,1,0,0,1],[3,1360,0,7],[4,1230,0,21],[6,1120,0,3,0,0,0,2],[0,1310,0,2],[1,1300,0,0,2],[7,1350],[0,1290,6,0,0,1],[2,1190,0,0,5],[0,445,0,0,0,0,1]];
 const menuKeys=Object.keys(menus);
 function manual(id){
  autoRun=false;
  if(id==='session'||id==='holiday'||id==='eventId'||id==='screenMode'||id==='roads'||id==='sky'){
    for(const k of ['session','holiday','eventId','screenMode'])if(k!==id)$(k).selectedIndex=0;
-   if(id==='eventId'&&option(id)){if([4,5,7].includes(road))road=0;$('sky').selectedIndex=0;$('hours').value=1330}
+   if(id==='eventId'&&option(id)){manualTime=true;if([4,5,7].includes(road))road=0;$('sky').selectedIndex=0;$('hours').value=1330}
    if(id==='eventId'){
     const event=events[option(id)];
     if(event==='flock')$('hours').value=425;
@@ -43,7 +47,7 @@ function manual(id){
     if(event==='arrival')road=0;
     if(event==='exit')road=4;
    }
-   if(id==='holiday'){$('sky').selectedIndex=0;road=0;$('hours').value=1310}
+   if(id==='holiday'){manualTime=true;$('sky').selectedIndex=0;road=0;$('hours').value=1310}
  }
  renderScene();statusLine(id);
 }
@@ -65,7 +69,23 @@ function visit(n){
  [w,v,m,e,h,s].forEach((x,i)=>$(menuKeys[i]).selectedIndex=x||0);
  epoch=performance.now();renderScene();statusLine();
 }
-$('day').oninput=$('hours').oninput=()=>manual('hours');
+$('day').oninput=$('hours').oninput=()=>{manualTime=true;manual('hours')};
+fetch('https://get.geojs.io/v1/ip/geo.json',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(5000)})
+  .then(r=>r.ok?r.json():null)
+  .then(d=>{
+    const tz=typeof d?.timezone==='string'?d.timezone.trim():'';
+    if(!tz)return;
+    const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{
+      timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+    }).formatToParts(new Date()).map(x=>[x.type,Number(x.value)]));
+    baseYear=p.year;baseMonth=p.month-1;
+    const ipMins=p.hour*60+p.minute;
+    tour[0][1]=ipMins;
+    if(!manualTime){
+      $('day').value=p.day;
+      if(seq===0){$('hours').value=ipMins;renderScene()}
+    }
+  }).catch(()=>{});
 $('back').onclick=()=>visit(seq-1);$('forward').onclick=()=>visit(seq+1);
 $('auto').onclick=()=>{autoRun=!autoRun;if(autoRun)visit(seq);else statusLine()};
 $('screen').onload=()=>{
