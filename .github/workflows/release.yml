@@ -1,0 +1,37 @@
+name: Release Windows Edition
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package Windows Edition ZIP
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          PKG="Night-Drive-Windows-Edition-${TAG}"
+          mkdir -p "dist/${PKG}"
+          cp server.js supervisor.js Start.cmd Start.ps1 Stop.cmd Stop.ps1 smtc-watcher.ps1 Spectrum.cs SessionSignal.cs package.json LICENSE README.md README.es.md "dist/${PKG}/"
+          cp -r docs "dist/${PKG}/docs"
+          rm -f "dist/${PKG}/docs/showcase.mp4"
+          (cd dist && zip -r "${PKG}.zip" "${PKG}")
+          ls -lh "dist/${PKG}.zip"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "${TAG}" "dist/Night-Drive-Windows-Edition-${TAG}.zip" \
+            --title "Night Drive · NZXT Kraken Edition ${TAG}" \
+            --generate-notes

@@ -2,7 +2,7 @@
 
 [![Night Drive 3D Hardware Showcase — click to watch the full 60 FPS video](showcase.webp)](https://paell0.github.io/night-drive-nzxt-kraken-edition/showcase.mp4)
 
-[Watch full 60 FPS video](https://paell0.github.io/night-drive-nzxt-kraken-edition/showcase.mp4)  ·  [Try the interactive demo](https://paell0.github.io/night-drive-nzxt-kraken-edition/demo.html?lang=en)  ·  [Configure your Kraken](https://paell0.github.io/night-drive-nzxt-kraken-edition/)  ·  [Español](README.es.md)  ·  [Download ZIP](https://github.com/paell0/night-drive-nzxt-kraken-edition/archive/refs/heads/main.zip)
+[Watch full 60 FPS video](https://paell0.github.io/night-drive-nzxt-kraken-edition/showcase.mp4)  ·  [Try the interactive demo](https://paell0.github.io/night-drive-nzxt-kraken-edition/demo.html?lang=en)  ·  [Configure your Kraken](https://paell0.github.io/night-drive-nzxt-kraken-edition/)  ·  [Español](README.es.md)  ·  [Download Windows ZIP](https://github.com/paell0/night-drive-nzxt-kraken-edition/releases/latest)
 
 Turn a circular NZXT Kraken Elite display into a synthwave road trip. A minute of driving equals a kilometre. Watch the skyline rise, cross a suspension bridge, or catch the lighthouse on a rainy coast. The display keeps CPU, GPU and coolant temperatures in view.
 
@@ -69,7 +69,7 @@ The Windows service binds to loopback on port 8766. Local programs may access it
 
 - The Windows helper reads Spotify metadata, lock state and idle time locally. The optional spectrum helper analyses **system playback** in memory and sends twelve levels to the local display. It does not record a file or use the microphone.
 - Animated covers are off by default. Enabling them sends artist, album and track searches to Apple and may load media from its CDN. Availability varies.
-- Searching for a city sends the search text to [Open-Meteo](https://open-meteo.com/) using GeoNames data. Once selected, the screen requests weather for the rounded coordinates. On the web display, if no city is selected, [GeoJS](https://www.geojs.io/docs/v1/endpoints/geo/) estimates the city from your public IP by default. You can turn this off under Local weather. The estimate stays in memory for up to six hours. Neither the panel nor the demo makes this request.
+- Searching for a city sends the search text to [Open-Meteo](https://open-meteo.com/) using GeoNames data. Once selected, the screen requests weather, sunrise/sunset and timezone for the rounded coordinates. If no city is selected, [GeoJS](https://www.geojs.io/docs/v1/endpoints/geo/) estimates the city and timezone from your public IP by default. You can turn this off under Local weather. The estimate stays in memory/session storage for up to six hours.
 - Selected bright star positions come from Hipparcos via [D3-Celestial](https://github.com/ofrohn/d3-celestial). The sky combines these stars with decorative points.
 - The [NZXT CAM integration](https://developer.nzxt.com/docs/development/) is a community project. NZXT, Spotify, Apple and the vehicle brands are independent of this project. Third-party marks, album art and external data remain subject to their respective terms.
 

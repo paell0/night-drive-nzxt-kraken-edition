@@ -2,7 +2,7 @@
 
 [![Night Drive 3D Hardware Showcase — haz clic para ver el vídeo completo a 60 FPS](showcase.webp)](https://paell0.github.io/night-drive-nzxt-kraken-edition/showcase.mp4)
 
-[Ver vídeo completo (60 FPS)](https://paell0.github.io/night-drive-nzxt-kraken-edition/showcase.mp4) · [Probar la demo](https://paell0.github.io/night-drive-nzxt-kraken-edition/demo.html?lang=es) · [Configurar mi Kraken](https://paell0.github.io/night-drive-nzxt-kraken-edition/) · [Descargar ZIP](https://github.com/paell0/night-drive-nzxt-kraken-edition/archive/refs/heads/main.zip) · [English](README.md)
+[Ver vídeo completo (60 FPS)](https://paell0.github.io/night-drive-nzxt-kraken-edition/showcase.mp4) · [Probar la demo](https://paell0.github.io/night-drive-nzxt-kraken-edition/demo.html?lang=es) · [Configurar mi Kraken](https://paell0.github.io/night-drive-nzxt-kraken-edition/) · [Descargar ZIP (Windows)](https://github.com/paell0/night-drive-nzxt-kraken-edition/releases/latest) · [English](README.md)
 
 Una autopista animada para la pantalla circular de la Kraken Elite de 640 × 640. Cada minuto de conducción suma un kilómetro. Puedes recorrer la ciudad, la costa, la sierra y el túnel mientras ves las temperaturas de CPU, GPU y líquido.
 
@@ -50,7 +50,7 @@ Los siete coches están disponibles desde el principio. La versión web conserva
 El servicio de Windows escucha únicamente en el equipo local, en el puerto 8766. Otros programas del equipo pueden consultar sus datos. No publiques ese puerto en Internet.
 
 - Al editar los ajustes, la URL del panel web conserva la ciudad elegida y el día y mes del cumpleaños. Para la pantalla usa **Copiar URL para CAM**.
-- Si no eliges ciudad, la pantalla web consulta por defecto a [GeoJS](https://www.geojs.io/docs/v1/endpoints/geo/) para estimarla a partir de tu IP pública. Puedes desactivarlo en Clima local. La estimación queda en memoria hasta seis horas. El panel y la demo no hacen esta consulta.
+- Si no eliges ciudad, la pantalla y el configurador consultan por defecto a [GeoJS](https://www.geojs.io/docs/v1/endpoints/geo/) para estimar ciudad y zona horaria a partir de tu IP pública. Puedes desactivarlo en Clima local. La estimación queda en caché hasta seis horas.
 - La ciudad es opcional. Al buscarla, [Open-Meteo](https://open-meteo.com/) recibe el texto de búsqueda. El pronóstico usa coordenadas redondeadas. Los datos geográficos proceden de GeoNames.
 - Las portadas animadas envían datos de la canción a Apple. El efecto de audio analiza la salida de sonido del equipo en memoria y utiliza doce niveles. Ambos están desactivados de forma predeterminada.
 - El proyecto no incluye analítica propia ni requiere iniciar sesión en Spotify desde el panel.
