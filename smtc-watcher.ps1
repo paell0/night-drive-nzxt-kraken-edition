@@ -116,34 +116,43 @@ while ($ownerProcess -and !$ownerProcess.HasExited) {
         $target = $null
         $anyPlayer = ($env:KRAKEN_ANY_PLAYER -eq "1")
         $playingStatus = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionPlaybackStatus]::Playing
+        $musicAppPattern = "Spotify|AppleMusic|AppleInc\.AppleMusic|TIDAL|Deezer|AmazonMusic|Qobuz|iTunes|MusicBee|foobar2000|AIMP|Winamp|Cider|YouTubeMusic|SoundCloud|YandexMusic|Plexamp"
+        $browserPattern = "chrome|msedge|firefox|brave|opera|vivaldi|waterfox|librewolf|zen\.exe|arc\.exe"
 
         if ($anyPlayer) {
-            # Multi-player mode: prefer actively playing Spotify, then any actively playing session, then current session
+            # Multi-player mode: prefer playing Spotify, then any playing dedicated music app, then any playing session
+            $musicPlaying = $null
             $anyPlaying = $null
             foreach ($s in $sessions) {
                 $info = $s.GetPlaybackInfo()
                 if ($info.PlaybackStatus -eq $playingStatus) {
-                    if ($s.SourceAppUserModelId -match "Spotify") { $target = $s; break }
+                    $appId = $s.SourceAppUserModelId
+                    if ($appId -match "Spotify") { $target = $s; break }
+                    if ($null -eq $musicPlaying -and $appId -match $musicAppPattern) { $musicPlaying = $s }
                     if ($null -eq $anyPlaying) { $anyPlaying = $s }
                 }
             }
+            if ($null -eq $target) { $target = $musicPlaying }
             if ($null -eq $target) { $target = $anyPlaying }
             if ($null -eq $target) { $target = $mgr.GetCurrentSession() }
         } else {
-            # Spotify-only mode: prefer an actively playing Spotify session; fall back to any Spotify session
+            # Music-apps mode (default): Spotify + dedicated music apps only; ignores browser videos (YouTube, Twitch, X, etc.)
+            $musicFallback = $null
             foreach ($s in $sessions) {
                 $appId = $s.SourceAppUserModelId
-                if ($appId -match "Spotify") {
+                if ($appId -match $browserPattern) { continue }
+                if ($appId -match $musicAppPattern) {
                     $info = $s.GetPlaybackInfo()
                     if ($info.PlaybackStatus -eq $playingStatus) {
-                        $target = $s
-                        break
+                        if ($appId -match "Spotify") { $target = $s; break }
+                        if ($null -eq $target) { $target = $s }
                     }
-                    if ($null -eq $target) {
-                        $target = $s
+                    if ($null -eq $musicFallback -or $appId -match "Spotify") {
+                        $musicFallback = $s
                     }
                 }
             }
+            if ($null -eq $target) { $target = $musicFallback }
         }
 
         if ($null -eq $target) {
